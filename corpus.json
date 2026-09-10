@@ -1,0 +1,33 @@
+{
+  "_comment": "Product registry for this documentation corpus. Products map to <Product>/<Version>/ directories. Aliases let a request like 'iris4h' or 'health connect' resolve to a directory name; fallback_products is the order tried when a product has no versions here. Edit freely — unknown keys are ignored.",
+  "default_product": "IRISForHealth",
+  "url_template": "https://docs.intersystems.com/{urlkey}{vershort}/csp/docbook/DocBook.UI.Page.cls?KEY={id}",
+  "products": {
+    "IRISForHealth": {
+      "urlkey": "irisforhealth",
+      "aliases": ["iris4h", "i4h", "iris for health", "irisforhealth", "iris-for-health",
+                  "health connect", "healthconnect", "hc", "iris4health"],
+      "fallback_products": ["IRIS", "HealthShare", "Ensemble"]
+    },
+    "IRIS": {
+      "urlkey": "iris",
+      "aliases": ["iris", "intersystems iris", "iris data platform", "data platform"],
+      "fallback_products": ["IRISForHealth"]
+    },
+    "HealthShare": {
+      "urlkey": "healthshare",
+      "aliases": ["healthshare", "health share", "hs", "unified care record", "ucr"],
+      "fallback_products": ["IRISForHealth", "IRIS"]
+    },
+    "Ensemble": {
+      "urlkey": "ens",
+      "aliases": ["ensemble"],
+      "fallback_products": ["IRISForHealth", "IRIS"]
+    },
+    "Cache": {
+      "urlkey": "cache",
+      "aliases": ["cache", "caché", "intersystems cache"],
+      "fallback_products": ["IRIS"]
+    }
+  }
+}

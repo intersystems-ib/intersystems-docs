@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# Rebuildable from the Markdown in seconds; large and binary.
+*/*/index/docs.sqlite
+*/*/index/docs.sqlite.tmp
+
+# Source manuals are NOT kept in git: a single product/version zip is ~66MB and
+# each new version adds another. Keep them on disk (or in a shared drive) at
+# <Product>/<Version>/PDF/. The converted Markdown in md/ is what is versioned.
+# .gitattributes routes these through git-lfs if one is ever added deliberately
+# with `git add -f`.
+*.zip
+*.pdf

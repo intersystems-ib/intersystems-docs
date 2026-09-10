@@ -1,0 +1,521 @@
+#!/usr/bin/env python3
+"""
+isc_docs.py — search and read the InterSystems documentation corpus.
+
+    isc_docs.py search "routing rule set"        rank sections by relevance
+    isc_docs.py show EHL72#EHL72_rules           print exactly one section
+    isc_docs.py toc GSQL --depth 2               section tree of one book
+    isc_docs.py list --grep fhir                 which books exist
+    isc_docs.py resolve --product IRIS           which corpus answers a request
+    isc_docs.py grep "SetlTrn"                   regex sweep over the markdown
+    isc_docs.py build                            (re)convert and (re)index
+    isc_docs.py doctor                           check the install
+
+Standard library only; PyMuPDF is needed for `build` alone.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import common  # noqa: E402
+
+BM25_WEIGHTS = "0, 0, 10, 3, 1"          # doc, sid, title, path, body
+DEFAULT_MAX_BYTES = 40000
+FTS_SYNTAX = re.compile(r'["*]|\b(?:AND|OR|NOT|NEAR)\b')
+WORD = re.compile(r"[\w%$^.#]+", re.UNICODE)
+
+
+# ---------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------
+def open_db(res: common.Resolution) -> sqlite3.Connection:
+    path = res.index_dir / "docs.sqlite"
+    if not path.is_file():
+        raise SystemExit(
+            f"No search index for {res.label}.\n"
+            f"Build it with:  {Path(__file__).name} build "
+            f"--product {res.product} --version {res.version}")
+    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+def fts_query(text: str, join: str = "AND") -> str | None:
+    """Accept plain phrases as well as raw FTS5 syntax."""
+    text = text.strip()
+    if not text:
+        raise SystemExit("empty query")
+    if FTS_SYNTAX.search(text):
+        return text if join == "AND" else None
+    words = WORD.findall(text)
+    if not words:
+        raise SystemExit(f"nothing searchable in {text!r}")
+    if join == "OR" and len(words) < 2:
+        return None
+    quoted = ['"' + w.replace('"', '""') + '"' for w in words]
+    return f" {join} ".join(quoted)
+
+
+def note_lines(res: common.Resolution) -> list[str]:
+    return [f"! {n}" for n in res.notes]
+
+
+def slice_section(res: common.Resolution, row, end: int | None = None) -> str:
+    path = res.md_dir / f"{row['doc']}.md"
+    raw = path.read_bytes()
+    return raw[row["byte_start"]:end or row["byte_end"]].decode("utf-8", "replace")
+
+
+def find_section(db, doc: str, anchor: str = "", line: int = 0,
+                 number: str = ""):
+    if anchor:
+        row = db.execute(
+            "SELECT s.* FROM anchors a JOIN sections s ON s.sid = a.sid "
+            "WHERE a.doc = ? AND a.name = ?", (doc, anchor)).fetchone()
+        if row:
+            return row
+        row = db.execute(
+            "SELECT * FROM sections WHERE doc = ? AND anchor = ?",
+            (doc, anchor)).fetchone()
+        if row:
+            return row
+        # tolerate a GitHub-style slug
+        want = anchor.strip("#").lower().replace("-", "")
+        for cand in db.execute("SELECT * FROM sections WHERE doc = ?", (doc,)):
+            if re.sub(r"[^a-z0-9]", "", cand["title"].lower()) == want:
+                return cand
+        return None
+    if number:
+        return db.execute(
+            "SELECT * FROM sections WHERE doc = ? AND number = ?",
+            (doc, number)).fetchone()
+    if line:
+        return db.execute(
+            "SELECT * FROM sections WHERE doc = ? AND line_start <= ? "
+            "ORDER BY line_start DESC LIMIT 1", (doc, line)).fetchone()
+    return None
+
+
+def children_end(db, row) -> int:
+    """End offset of this section including everything nested under it."""
+    nxt = db.execute(
+        "SELECT byte_start FROM sections WHERE doc = ? AND sid > ? "
+        "AND level <= ? ORDER BY sid LIMIT 1",
+        (row["doc"], row["sid"], row["level"])).fetchone()
+    if nxt:
+        return nxt["byte_start"]
+    doc = db.execute("SELECT bytes FROM docs WHERE id = ?",
+                     (row["doc"],)).fetchone()
+    return doc["bytes"] if doc else row["byte_end"]
+
+
+def parse_target(target: str) -> tuple[str, str, int]:
+    doc, anchor, line = target, "", 0
+    if "#" in target:
+        doc, anchor = target.split("#", 1)
+    elif ":" in target:
+        doc, _, tail = target.partition(":")
+        if tail.isdigit():
+            line = int(tail)
+    return doc.strip().upper(), anchor.strip(), line
+
+
+def resolve_doc_id(db, doc: str) -> str | None:
+    row = db.execute("SELECT id FROM docs WHERE upper(id) = ?",
+                     (doc.upper(),)).fetchone()
+    return row["id"] if row else None
+
+
+def human_bytes(n: int) -> str:
+    return f"{n / 1024:.0f}KB" if n >= 1024 else f"{n}B"
+
+
+# ---------------------------------------------------------------------------
+# commands
+# ---------------------------------------------------------------------------
+def cmd_search(args, root, config):
+    res = common.resolve(root, config, args.product, args.version)
+    db = open_db(res)
+
+    def run(match: str):
+        sql = (f"SELECT f.sid, f.doc, bm25(section_fts, {BM25_WEIGHTS}) AS score, "
+               "snippet(section_fts, 4, '<<', '>>', ' … ', 18) AS snip "
+               "FROM section_fts f WHERE section_fts MATCH ?")
+        params: list = [match]
+        if args.doc:
+            sql += " AND f.doc = ?"
+            params.append(args.doc.upper())
+        sql += " ORDER BY score LIMIT ?"
+        params.append(args.limit)
+        try:
+            return db.execute(sql, params).fetchall()
+        except sqlite3.OperationalError as exc:
+            raise SystemExit(f"bad query {args.query!r}: {exc}")
+
+    hits = run(fts_query(args.query))
+    relaxed = False
+    if not hits:
+        # No section carries every term — fall back to best partial matches
+        # rather than making the caller guess which word to drop.
+        loose = fts_query(args.query, "OR")
+        if loose:
+            hits = run(loose)
+            relaxed = bool(hits)
+
+    rows = []
+    for hit in hits:
+        meta = db.execute("SELECT * FROM sections WHERE sid = ?",
+                          (hit["sid"],)).fetchone()
+        title = db.execute("SELECT title FROM docs WHERE id = ?",
+                           (meta["doc"],)).fetchone()["title"]
+        ref = f"{meta['doc']}#{meta['anchor']}" if meta["anchor"] else \
+              f"{meta['doc']}:{meta['line_start']}"
+        rows.append({
+            "ref": ref, "doc": meta["doc"], "doc_title": title,
+            "section": meta["title"], "path": meta["path"],
+            "file": f"{meta['doc']}.md",
+            "lines": [meta["line_start"], meta["line_end"]],
+            "score": round(hit["score"], 3),
+            "snippet": re.sub(r"\s+", " ", hit["snip"]).strip(),
+        })
+
+    if args.json:
+        print(json.dumps({"product": res.product, "version": res.version,
+                          "notes": res.notes, "query": args.query,
+                          "relaxed": relaxed, "hits": rows}, indent=1))
+        return 0
+    for line in note_lines(res):
+        print(line)
+    if not rows:
+        print(f"no hits for {args.query!r} in {res.label}")
+        print("try fewer words, or `list --grep` to find the right book")
+        return 1
+    if relaxed:
+        print("! no section contains every term — showing best partial matches")
+    print(f"{res.label} · {len(rows)} hit(s) for {args.query!r}\n")
+    for i, row in enumerate(rows, 1):
+        print(f"{i:2}. {row['ref']}   {row['path']}")
+        print(f"    {row['file']}:{row['lines'][0]}-{row['lines'][1]} · "
+              f"{row['doc_title']}")
+        print(f"    {row['snippet'][:280]}")
+        print()
+    print(f"read one with:  {Path(sys.argv[0]).name} show {rows[0]['ref']}")
+    return 0
+
+
+def cmd_show(args, root, config):
+    res = common.resolve(root, config, args.product, args.version)
+    db = open_db(res)
+    doc, anchor, line = parse_target(args.target)
+    real = resolve_doc_id(db, doc)
+    if not real:
+        print(f"no document {doc!r} in {res.label}; try `list --grep {doc}`",
+              file=sys.stderr)
+        return 1
+    doc = real
+    meta = db.execute("SELECT * FROM docs WHERE id = ?", (doc,)).fetchone()
+
+    if not (anchor or line or args.section):
+        if args.all:
+            text = (res.md_dir / f"{doc}.md").read_text()
+            print(text[:args.max_bytes])
+            if len(text.encode()) > args.max_bytes:
+                print(f"\n… truncated at {args.max_bytes} bytes; "
+                      f"read {res.md_dir / (doc + '.md')} directly")
+            return 0
+        print(f"{doc} — {meta['title']}  ({meta['pages']} pages, "
+              f"{meta['sections']} sections, {human_bytes(meta['bytes'])})")
+        print(f"file: {res.md_dir / (doc + '.md')}")
+        if meta["url"]:
+            print(f"url:  {meta['url']}")
+        print("\nPick a section (add --all to dump the whole book):\n")
+        return print_toc(db, doc, args.depth or 2)
+
+    row = find_section(db, doc, anchor, line, args.section or "")
+    if row is None:
+        print(f"no section {args.target!r}; showing the table of contents\n",
+              file=sys.stderr)
+        return print_toc(db, doc, 2)
+
+    end = children_end(db, row) if args.children else row["byte_end"]
+    text = slice_section(res, row, end)
+    payload = text.encode()
+    truncated = len(payload) > args.max_bytes
+    if truncated:
+        text = payload[:args.max_bytes].decode("utf-8", "ignore")
+
+    if args.json:
+        print(json.dumps({"doc": doc, "anchor": row["anchor"],
+                          "title": row["title"], "path": row["path"],
+                          "lines": [row["line_start"], row["line_end"]],
+                          "truncated": truncated, "text": text}, indent=1))
+        return 0
+    for note in note_lines(res):
+        print(note)
+    print(f"{doc} § {row['path']}")
+    print(f"file: {res.md_dir / (doc + '.md')}  "
+          f"lines {row['line_start']}-{row['line_end']}")
+    if meta["url"]:
+        print(f"url:  {meta['url']}")
+    print("─" * 72)
+    print(text.rstrip())
+    if truncated:
+        print(f"\n… truncated at {args.max_bytes} bytes. Read the file directly "
+              f"with offset={row['line_start']}.")
+    if not args.children:
+        kids = db.execute(
+            "SELECT count(*) AS n FROM sections WHERE doc = ? AND sid > ? "
+            "AND level > ? AND byte_start < ?",
+            (doc, row["sid"], row["level"], children_end(db, row))).fetchone()["n"]
+        if kids:
+            print(f"\n({kids} subsection(s) not shown — add --children)")
+    return 0
+
+
+def print_toc(db, doc: str, depth: int) -> int:
+    rows = db.execute(
+        "SELECT * FROM sections WHERE doc = ? AND level <= ? ORDER BY sid",
+        (doc, depth)).fetchall()
+    for row in rows:
+        ref = f"{doc}#{row['anchor']}" if row["anchor"] else \
+              f"{doc}:{row['line_start']}"
+        pad = "  " * (row["level"] - 1)
+        print(f"{pad}{row['title']}")
+        print(f"{pad}    {ref}  (lines {row['line_start']}-{row['line_end']})")
+    return 0
+
+
+def cmd_toc(args, root, config):
+    res = common.resolve(root, config, args.product, args.version)
+    db = open_db(res)
+    doc = resolve_doc_id(db, args.doc)
+    if not doc:
+        print(f"no document {args.doc!r} in {res.label}", file=sys.stderr)
+        return 1
+    meta = db.execute("SELECT * FROM docs WHERE id = ?", (doc,)).fetchone()
+    rows = db.execute(
+        "SELECT * FROM sections WHERE doc = ? AND level <= ? ORDER BY sid",
+        (doc, args.depth)).fetchall()
+    if args.json:
+        print(json.dumps([dict(r) for r in rows], indent=1))
+        return 0
+    for note in note_lines(res):
+        print(note)
+    print(f"{doc} — {meta['title']}  ({meta['pages']} pages, "
+          f"{meta['sections']} sections)\n")
+    return print_toc(db, doc, args.depth)
+
+
+def cmd_list(args, root, config):
+    res = common.resolve(root, config, args.product, args.version)
+    db = open_db(res)
+    rows = db.execute("SELECT * FROM docs ORDER BY id").fetchall()
+    if args.grep:
+        pat = re.compile(args.grep, re.I)
+        rows = [r for r in rows if pat.search(r["id"]) or pat.search(r["title"])]
+    if args.json:
+        print(json.dumps([dict(r) for r in rows], indent=1))
+        return 0
+    for note in note_lines(res):
+        print(note)
+    print(f"{res.label} · {len(rows)} document(s)\n")
+    for row in rows:
+        flag = " (older release)" if row["stale"] else ""
+        print(f"{row['id']:<14} {row['pages']:>5}p  {row['title']}{flag}")
+    return 0
+
+
+def cmd_resolve(args, root, config):
+    res = common.resolve(root, config, args.product, args.version,
+                         require_index=False)
+    have = common.available(root)
+    if args.json:
+        print(json.dumps({"root": str(root), "product": res.product,
+                          "version": res.version, "path": str(res.path),
+                          "exact": res.exact, "notes": res.notes,
+                          "available": have}, indent=1))
+        return 0
+    for note in note_lines(res):
+        print(note)
+    print(f"root:    {root}")
+    print(f"using:   {res.label}")
+    print(f"path:    {res.path}")
+    print(f"indexed: {'yes' if (res.index_dir / 'catalog.json').is_file() else 'no'}")
+    print("\navailable:")
+    for product, versions in have.items():
+        print(f"  {product}: {', '.join(versions)}")
+    return 0
+
+
+def cmd_grep(args, root, config):
+    res = common.resolve(root, config, args.product, args.version,
+                         require_index=False)
+    target = str(res.md_dir)
+    if shutil.which("rg"):
+        cmd = ["rg", "--line-number", "--max-count", str(args.max_count),
+               "--color", "never"]
+        if args.ignore_case:
+            cmd.append("--ignore-case")
+        cmd += [args.pattern, target]
+    else:
+        cmd = ["grep", "-rn"] + (["-i"] if args.ignore_case else []) + \
+              [args.pattern, target]
+    for note in note_lines(res):
+        print(note)
+    return subprocess.call(cmd)
+
+
+def cmd_build(args, root, config):
+    import pdf2md
+    import build_index
+    argv = []
+    for flag, value in (("--root", str(root)), ("--product", args.product),
+                        ("--version", args.version)):
+        if value:
+            argv += [flag, value]
+    if args.force:
+        argv.append("--force")
+    if args.jobs:
+        argv += ["--jobs", str(args.jobs)]
+    rc = pdf2md.main(argv)
+    if rc:
+        return rc
+    res = common.resolve(root, config, args.product, args.version,
+                         require_index=False)
+    build_index.build(res, config)
+    return 0
+
+
+def cmd_doctor(args, root, config):
+    ok = True
+    print(f"python:  {sys.version.split()[0]}")
+    try:
+        import fitz
+        print(f"pymupdf: {fitz.__doc__.splitlines()[0].split(':')[0]}")
+    except ImportError:
+        print("pymupdf: MISSING (needed only for `build`)")
+    print(f"sqlite:  {sqlite3.sqlite_version}")
+    try:
+        sqlite3.connect(":memory:").execute(
+            "CREATE VIRTUAL TABLE t USING fts5(a)")
+        print("fts5:    yes")
+    except sqlite3.OperationalError:
+        print("fts5:    MISSING — search will not work")
+        ok = False
+    print(f"ripgrep: {'yes' if shutil.which('rg') else 'no (grep fallback)'}")
+    print(f"root:    {root}")
+    for product, versions in common.available(root).items():
+        for version in versions:
+            path = root / product / version
+            md = len(list((path / "md").glob("*.md"))) if (path / "md").is_dir() else 0
+            catalog = path / "index" / "catalog.json"
+            if not catalog.is_file():
+                print(f"  {product} {version}: {md} md files, NO INDEX "
+                      f"— run `build --product {product} --version {version}`")
+                ok = False
+                continue
+            data = json.loads(catalog.read_text())
+            docs = data["documents"]
+            stale = [d["id"] for d in docs if d["stale"]]
+            pdf_dir = path / "PDF"
+            has_pdf = pdf_dir.is_dir() and (any(pdf_dir.glob("*.zip"))
+                                            or any(pdf_dir.glob("*.pdf")))
+            print(f"  {product} {version}: {len(docs)} documents, "
+                  f"{sum(d['pages'] for d in docs)} pages, "
+                  f"{sum(d['sections'] for d in docs)} sections"
+                  + (f", {len(stale)} at an older release" if stale else "")
+                  + ("" if has_pdf else "; no source PDFs (search works, "
+                                        "rebuilding needs them)"))
+            if md != len(docs):
+                print(f"    ! {md} markdown files but {len(docs)} indexed "
+                      f"— re-run build")
+                ok = False
+    if args.deep:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import qa_check
+        res = common.resolve(root, config, args.product, args.version)
+        ok = qa_check.run(res, config) and ok
+    return 0 if ok else 1
+
+
+# ---------------------------------------------------------------------------
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        prog="isc_docs.py",
+        description="Search and read the InterSystems documentation corpus.")
+    ap.add_argument("--root", help="corpus root (default: auto-detect)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def shared(p):
+        p.add_argument("--product", help="e.g. IRISForHealth, IRIS")
+        p.add_argument("--version", help="e.g. 2026.2")
+        p.add_argument("--json", action="store_true")
+        return p
+
+    s = shared(sub.add_parser("search", help="rank sections by relevance"))
+    s.add_argument("query")
+    s.add_argument("-n", "--limit", type=int, default=8)
+    s.add_argument("--doc", help="restrict to one document id")
+    s.set_defaults(func=cmd_search)
+
+    s = shared(sub.add_parser("show", help="print one section"))
+    s.add_argument("target", help="DOC, DOC#ANCHOR or DOC:LINE")
+    s.add_argument("--section", help='section number, e.g. "3.2"')
+    s.add_argument("--children", action="store_true",
+                   help="include nested subsections")
+    s.add_argument("--all", action="store_true", help="dump the whole document")
+    s.add_argument("--depth", type=int, default=0)
+    s.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
+    s.set_defaults(func=cmd_show)
+
+    s = shared(sub.add_parser("toc", help="section tree of one document"))
+    s.add_argument("doc")
+    s.add_argument("--depth", type=int, default=2)
+    s.set_defaults(func=cmd_toc)
+
+    s = shared(sub.add_parser("list", help="list documents"))
+    s.add_argument("--grep", help="filter on id or title")
+    s.set_defaults(func=cmd_list)
+
+    s = shared(sub.add_parser("resolve", help="show which corpus is used"))
+    s.set_defaults(func=cmd_resolve)
+
+    s = shared(sub.add_parser("grep", help="regex sweep over the markdown"))
+    s.add_argument("pattern")
+    s.add_argument("-i", "--ignore-case", action="store_true")
+    s.add_argument("--max-count", type=int, default=3)
+    s.set_defaults(func=cmd_grep)
+
+    s = shared(sub.add_parser("build", help="convert PDFs and rebuild the index"))
+    s.add_argument("--force", action="store_true")
+    s.add_argument("--jobs", type=int)
+    s.set_defaults(func=cmd_build)
+
+    s = shared(sub.add_parser("doctor", help="check the install"))
+    s.add_argument("--deep", action="store_true", help="run conversion QA too")
+    s.set_defaults(func=cmd_doctor)
+    return ap
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    root = common.find_root(args.root)
+    config = common.load_config(root)
+    return args.func(args, root, config)
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except BrokenPipeError:
+        os._exit(0)
