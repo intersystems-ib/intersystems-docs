@@ -22,25 +22,44 @@ and read is committed.
 
 # Part 1 — Using it as a skill
 
-## Install
+## Install as a plugin (recommended)
 
-This is a **user-level skill**, not a plugin: there is no marketplace entry and
-`/plugin install` does not apply. Installation is a clone plus a symlink.
+This repository is itself a Claude Code marketplace, and **the plugin carries
+the corpus**: installing it brings the 226 converted manuals along with the
+skill, so there is nothing else to download or configure.
+
+In Claude Code:
+
+```
+/plugin marketplace add intersystems-ib/InterSystemsDocumentation
+/plugin install intersystems-docs@intersystems-docs
+```
+
+The repository is private, so your GitHub account needs access to
+`intersystems-ib`. Updates come through `/plugin update`.
+
+**The first search builds the search index** (about a second, printed as a
+one-line notice). The index is derived from the Markdown and is an order of
+magnitude larger, so it is not shipped.
+
+## Install as a user skill (for working on the corpus itself)
+
+Use this if you are adding product versions or changing the converter — the
+clone stays the source of truth and edits take effect with no reinstall.
 
 ```bash
 git clone git@github.com:intersystems-ib/InterSystemsDocumentation.git
 cd InterSystemsDocumentation
-ln -s "$PWD/skill/intersystems-docs" ~/.claude/skills/intersystems-docs
+ln -s "$PWD/skills/intersystems-docs" ~/.claude/skills/intersystems-docs
 ```
 
-Restart Claude Code. A symlink rather than a copy means the repository stays the
-single source of truth — edits under `skill/` take effect with no reinstall.
-
-Check it:
+Restart Claude Code, then check it:
 
 ```bash
 python3 ~/.claude/skills/intersystems-docs/scripts/isc_docs.py doctor
 ```
+
+Do **not** run both installs at once — you would get the same skill twice.
 
 Requirements: Python 3.9+ and SQLite with FTS5 (standard on macOS and most Linux
 builds). Searching and reading use the standard library only. `PyMuPDF` is needed
@@ -92,6 +111,7 @@ the target of every cross-document link.
 | `list --grep <text>` | Which books exist on a subject. |
 | `resolve --product IRIS --version 2024.1` | Which corpus answers a request. |
 | `grep "<regex>"` | Exact-string sweep (a method name, an error code). |
+| `index` | Rebuild the search index from the Markdown. No PDFs, no PyMuPDF. |
 | `build` | Convert new PDFs and rebuild the index (Part 2). |
 | `doctor [--deep]` | Check the install; `--deep` re-verifies conversion fidelity. |
 
@@ -153,7 +173,7 @@ it only if you expect to re-run the converter itself.
 ## 3. Build
 
 ```bash
-python3 skill/intersystems-docs/scripts/isc_docs.py build --product IRIS --version 2025.1
+python3 skills/intersystems-docs/scripts/isc_docs.py build --product IRIS --version 2025.1
 ```
 
 Roughly 40 seconds for a 226-document set on 8 cores. Conversion is the slow
@@ -177,8 +197,8 @@ and only this step uses it.
 ## 4. Verify
 
 ```bash
-python3 skill/intersystems-docs/scripts/qa_check.py --deep
-python3 skill/intersystems-docs/scripts/isc_docs.py search "mirroring" --product IRIS --version 2025.1
+python3 skills/intersystems-docs/scripts/qa_check.py --deep
+python3 skills/intersystems-docs/scripts/isc_docs.py search "mirroring" --product IRIS --version 2025.1
 ```
 
 `qa_check` proves the conversion is faithful, per document: every PDF bookmark
@@ -244,7 +264,7 @@ from layout:
 
 Screenshots are omitted by default (`--images` extracts them) and vector diagrams
 are flattened to their labels. Full mapping and known limits:
-`skill/intersystems-docs/references/conversion-notes.md`.
+`skills/intersystems-docs/references/conversion-notes.md`.
 
 # Layout
 
@@ -254,7 +274,8 @@ are flattened to their labels. Full mapping and known limits:
 │   ├── PDF/                     where an archive goes during a build (not versioned)
 │   ├── md/<DOCID>.md            226 converted manuals (25 MB)
 │   └── index/                   catalog, section index, SQLite FTS5
-└── skill/intersystems-docs/     the skill and all the tooling
+├── .claude-plugin/              marketplace.json + plugin.json
+└── skills/intersystems-docs/    the skill and all the tooling
     ├── SKILL.md
     ├── scripts/{isc_docs,pdf2md,build_index,qa_check,common}.py
     └── references/

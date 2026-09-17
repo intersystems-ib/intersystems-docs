@@ -16,12 +16,25 @@ content. The corpus here is the same material, already extracted.
 
 ## One entry point
 
+Every command below is `scripts/isc_docs.py`, inside **this skill's own
+directory** — the base directory printed when this skill was loaded. Use that
+path; it is the only one that is correct for both install methods:
+
 ```bash
-python3 ~/.claude/skills/intersystems-docs/scripts/isc_docs.py <command> …
+python3 <skill directory>/scripts/isc_docs.py <command> …
 ```
 
-(If that path does not exist, the script is at `scripts/isc_docs.py` inside this
-skill directory.)
+Typically that is one of:
+
+```bash
+# installed as a plugin
+python3 ~/.claude/plugins/cache/intersystems-docs/intersystems-docs/*/skills/intersystems-docs/scripts/isc_docs.py …
+# installed as a user skill (symlinked clone)
+python3 ~/.claude/skills/intersystems-docs/scripts/isc_docs.py …
+```
+
+The script finds its own documentation corpus; it needs no arguments to locate
+anything.
 
 | Command | Use it for |
 | --- | --- |
@@ -94,8 +107,7 @@ Drop the PDF archive at `<Product>/<Version>/PDF/pdfs.zip` under the corpus root
 then:
 
 ```bash
-python3 ~/.claude/skills/intersystems-docs/scripts/isc_docs.py build \
-    --product IRIS --version 2025.1
+python3 <skill directory>/scripts/isc_docs.py build --product IRIS --version 2025.1
 ```
 
 Conversion is parallel, idempotent and content-hashed: a rebuild only touches
@@ -104,8 +116,15 @@ needs one put back in place first — it says so if it is missing. Searching and
 reading never need them. See `references/adding-a-version.md`.
 
 The corpus root is found in this order: `$ISC_DOCS_ROOT` →
-`~/.config/isc-docs/config.json` (`{"root": "…"}`) → the repository this skill
-lives in → `~/dev/InterSystemsDocumentation`.
+`~/.config/isc-docs/config.json` (`{"root": "…"}`) → **the install this skill
+lives in** (so a plugin install carries its own corpus) →
+`~/dev/InterSystemsDocumentation`.
+
+The full-text index is not distributed — it is large, binary and derived — so
+**the first search after an install builds it**, which takes about a second and
+prints a one-line notice. Nothing else is needed to make a fresh install work.
+`isc_docs.py index` rebuilds it on demand; unlike `build` it needs no PDFs and
+no third-party package.
 
 ## Reference files — load on demand
 

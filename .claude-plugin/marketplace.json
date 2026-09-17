@@ -1,0 +1,22 @@
+{
+  "name": "intersystems-docs",
+  "owner": {
+    "name": "Pierre-Yves Duquesnoy",
+    "url": "https://github.com/intersystems-ib"
+  },
+  "metadata": {
+    "description": "The official InterSystems documentation as an offline, searchable corpus for Claude Code.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "intersystems-docs",
+      "source": "./",
+      "description": "The official InterSystems manuals offline and fully indexed: 226 books, 13,160 pages, 12,752 searchable sections for IRIS for Health 2026.2, converted from the shipped PDFs into Markdown with working cross-document links. Ask a documentation question and Claude answers from the manuals with a citation and a docs.intersystems.com URL, instead of fetching a site that renders client-side and returns nothing. Includes the conversion and indexing tooling for adding further products and versions.",
+      "version": "1.0.0",
+      "category": "documentation",
+      "keywords": ["intersystems", "iris", "documentation", "objectscript", "sql",
+                   "hl7", "fhir", "interoperability", "offline", "search"]
+    }
+  ]
+}

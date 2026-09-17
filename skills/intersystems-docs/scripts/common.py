@@ -87,7 +87,7 @@ def find_root(explicit: str | None = None) -> Path:
                 candidates.append(Path(data["root"]).expanduser())
         except (OSError, ValueError):
             pass
-    # scripts/ -> intersystems-docs/ -> skill/ -> <repo root>
+    # scripts/ -> intersystems-docs/ -> skills/ -> <plugin or repo root>
     here = Path(__file__).resolve()
     candidates.append(here.parent.parent.parent.parent)
     candidates.append(Path.home() / "dev" / "InterSystemsDocumentation")

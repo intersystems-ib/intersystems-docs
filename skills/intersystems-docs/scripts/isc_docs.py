@@ -38,13 +38,37 @@ WORD = re.compile(r"[\w%$^.#]+", re.UNICODE)
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
-def open_db(res: common.Resolution) -> sqlite3.Connection:
+def ensure_index(res: common.Resolution, config: dict) -> Path:
+    """Build the full-text index on demand.
+
+    The database is derived from the Markdown and is an order of magnitude
+    larger, so it is not distributed with the corpus.  The first search after
+    an install builds it, which takes about a second and needs no third-party
+    package — only the Markdown that is already there.
+    """
     path = res.index_dir / "docs.sqlite"
-    if not path.is_file():
+    if path.is_file():
+        return path
+    if not (res.md_dir.is_dir() and any(res.md_dir.glob("*.md"))):
         raise SystemExit(
-            f"No search index for {res.label}.\n"
-            f"Build it with:  {Path(__file__).name} build "
+            f"No documentation for {res.label} at {res.md_dir}.\n"
+            f"Convert a PDF set first:  {Path(__file__).name} build "
             f"--product {res.product} --version {res.version}")
+    import build_index
+    print(f"Building the search index for {res.label} (first use)…",
+          file=sys.stderr)
+    try:
+        build_index.build(res, config, quiet=True)
+    except (OSError, sqlite3.Error) as exc:
+        raise SystemExit(
+            f"Could not write the index to {res.index_dir}: {exc}\n"
+            f"If that location is read-only, copy the corpus somewhere "
+            f"writable and point ISC_DOCS_ROOT at it.")
+    return path
+
+
+def open_db(res: common.Resolution, config: dict) -> sqlite3.Connection:
+    path = ensure_index(res, config)
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
     return db
@@ -145,7 +169,7 @@ def human_bytes(n: int) -> str:
 # ---------------------------------------------------------------------------
 def cmd_search(args, root, config):
     res = common.resolve(root, config, args.product, args.version)
-    db = open_db(res)
+    db = open_db(res, config)
 
     def run(match: str):
         sql = (f"SELECT f.sid, f.doc, bm25(section_fts, {BM25_WEIGHTS}) AS score, "
@@ -215,7 +239,7 @@ def cmd_search(args, root, config):
 
 def cmd_show(args, root, config):
     res = common.resolve(root, config, args.product, args.version)
-    db = open_db(res)
+    db = open_db(res, config)
     doc, anchor, line = parse_target(args.target)
     real = resolve_doc_id(db, doc)
     if not real:
@@ -297,7 +321,7 @@ def print_toc(db, doc: str, depth: int) -> int:
 
 def cmd_toc(args, root, config):
     res = common.resolve(root, config, args.product, args.version)
-    db = open_db(res)
+    db = open_db(res, config)
     doc = resolve_doc_id(db, args.doc)
     if not doc:
         print(f"no document {args.doc!r} in {res.label}", file=sys.stderr)
@@ -318,7 +342,7 @@ def cmd_toc(args, root, config):
 
 def cmd_list(args, root, config):
     res = common.resolve(root, config, args.product, args.version)
-    db = open_db(res)
+    db = open_db(res, config)
     rows = db.execute("SELECT * FROM docs ORDER BY id").fetchall()
     if args.grep:
         pat = re.compile(args.grep, re.I)
@@ -373,6 +397,20 @@ def cmd_grep(args, root, config):
     for note in note_lines(res):
         print(note)
     return subprocess.call(cmd)
+
+
+def cmd_index(args, root, config):
+    """Rebuild the index from the Markdown alone — no PDFs, no PyMuPDF."""
+    import build_index
+    res = common.resolve(root, config, args.product, args.version,
+                         require_index=False)
+    for note in note_lines(res):
+        print(note)
+    db = res.index_dir / "docs.sqlite"
+    if db.is_file():
+        db.unlink()
+    build_index.build(res, config)
+    return 0
 
 
 def cmd_build(args, root, config):
@@ -495,6 +533,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("-i", "--ignore-case", action="store_true")
     s.add_argument("--max-count", type=int, default=3)
     s.set_defaults(func=cmd_grep)
+
+    s = shared(sub.add_parser(
+        "index", help="rebuild the search index from the Markdown (no PDFs needed)"))
+    s.set_defaults(func=cmd_index)
 
     s = shared(sub.add_parser("build", help="convert PDFs and rebuild the index"))
     s.add_argument("--force", action="store_true")

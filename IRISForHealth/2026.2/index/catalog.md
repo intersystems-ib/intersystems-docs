@@ -1,6 +1,6 @@
 # IRISForHealth 2026.2 — documentation catalog
 
-226 documents · 13160 pages · 12752 sections · generated 2026-09-10T10:22:39+0200
+226 documents · 13160 pages · 12752 sections · generated 2026-09-17T19:35:57+0200
 
 Search with `isc_docs.py search`; read one section with `isc_docs.py show DOC#ANCHOR`.
 
