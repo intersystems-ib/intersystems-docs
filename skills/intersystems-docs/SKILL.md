@@ -1,6 +1,6 @@
 ---
 name: intersystems-docs
-description: Search and read the official InterSystems product documentation (IRIS, IRIS for Health, HealthShare, Health Connect, Ensemble, Cache) from a local, indexed Markdown corpus built from the PDF manuals. Use this instead of fetching docs.intersystems.com, which renders client-side and returns almost nothing to a fetch. Use whenever a question needs an authoritative answer about ObjectScript, InterSystems SQL, class definitions, interoperability and productions, HL7, FHIR, DICOM, security, mirroring, system administration, the Management Portal, configuration parameters, error codes, or any InterSystems API, and whenever the user names a documentation book by its KEY (RSQL, RCOS, GOBJ, GSQL, EHL72, GSA, ROBJ, RACS). Trigger phrases include "InterSystems docs", "IRIS documentation", "what do the docs say", "ObjectScript reference", "SQL reference", "which book covers", "cite the documentation", "documentacion de IRIS", "buscar en la documentacion".
+description: Search and read the official InterSystems product documentation from a local, indexed Markdown corpus built from the PDF manuals — IRIS for Health and Health Connect ship with it; IRIS, HealthShare, Ensemble and Cache only when those sets are installed. Use this instead of fetching docs.intersystems.com, which renders client-side and returns almost nothing to a fetch. Use whenever a question needs an authoritative answer about ObjectScript, InterSystems SQL, class definitions, interoperability and productions, HL7, FHIR, DICOM, security, mirroring, system administration, the Management Portal, configuration parameters, error codes, or any InterSystems API, and whenever the user names a documentation book by its KEY (RSQL, RCOS, GOBJ, GSQL, EHL72, GSA, ROBJ, RACS). Trigger phrases include "InterSystems docs", "IRIS documentation", "what do the docs say", "ObjectScript reference", "SQL reference", "which book covers", "cite the documentation", "documentacion de IRIS", "buscar en la documentacion".
 ---
 
 # InterSystems documentation — search and read
@@ -48,15 +48,35 @@ anything.
 | `doctor [--deep]` | Check the install; `--deep` re-verifies conversion fidelity. |
 
 Add `--json` to any read command for structured output, `--product` /
-`--version` to target a specific set, `-n` to change the hit count.
+`--version` to target a specific set, `-n` to change the hit count. `show` stops
+at 40 KB and says so on the last line; if a section really is that long, `Read`
+the file at the line range it printed rather than raising `--max-bytes`.
 
 ## The workflow — do not skip steps
 
-1. **`search`** with the words the user used. Read the ranked section paths.
+1. **`search`, in English**, with the user's own terms. Read the ranked section
+   paths.
 2. **`show DOC#ANCHOR`** on the best hit. That prints only that section, plus
    the file and line range it came from.
 3. **Only then**, if you need more, `Read` the Markdown file at the line offset
    `show` printed, or re-run `show … --children` to include subsections.
+
+**The corpus is English — translate the query, not the answer.** The manuals
+contain no Spanish text, so a Spanish query matches nothing real, and because
+search falls back to partial matches it then returns something *plausible and
+wrong*: `search "regla de enrutamiento"` answers with a DocDB section on JSON,
+matched on `de` inside `De-Normalized`. Translate the domain terms first —
+*transformación* → `transformation`, *regla de enrutamiento* → `routing rule`,
+*cola de mensajes* → `message queue`, *mensajería* → `messaging` — then reply to
+the user in the language they asked in, quoting the documentation verbatim in
+English.
+
+**`! no section contains every term` means the query failed.** Search prints
+that line when nothing matched every word and it has dropped back to OR-matching;
+the hits under it are often unrelated to the question. Do not `show` or cite
+them — re-query first (translate, drop noise words, or use a distinctive
+identifier). This `!` is a different signal from the product and version `!`
+lines below, which say *which set* answered.
 
 **Never read a whole book.** `RSQL.md` is 2.1 MB and `RCOS.md` is 2.0 MB — they
 will swamp the context and tell you less than one `show` does. Never `grep` the
@@ -82,8 +102,10 @@ connect` and `IRISForHealth` all resolve to the same set.
 starting with `!`.** The order is: the requested version → the highest older
 version of that product → the closest newer one → the product's fallback chain
 (IRIS for Health → IRIS → HealthShare → Ensemble). Fallback is a feature, but it
-is not free: **whenever you see a `!` line, tell the user which set actually
-answered them**, because behaviour does change between versions and products.
+is not free: **whenever you see one of those `!` lines, tell the user which set
+actually answered them**, because behaviour does change between versions and
+products. (A `!` about partial matches is the other signal entirely — see the
+workflow above.)
 
 Run `resolve` when you are unsure what is installed.
 
