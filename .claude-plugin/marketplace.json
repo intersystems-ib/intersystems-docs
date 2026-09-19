@@ -5,18 +5,30 @@
     "url": "https://github.com/intersystems-ib"
   },
   "metadata": {
-    "description": "The official InterSystems documentation as an offline, searchable corpus for Claude Code.",
-    "version": "1.0.0"
+    "description": "Convert any InterSystems PDF documentation set into indexed, searchable Markdown for Claude Code \u2014 with one set included to start from.",
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "intersystems-docs",
       "source": "./",
-      "description": "The official InterSystems manuals offline and fully indexed: 226 books, 13,160 pages, 12,752 searchable sections for IRIS for Health 2026.2, converted from the shipped PDFs into Markdown with working cross-document links. Ask a documentation question and Claude answers from the manuals with a citation and a docs.intersystems.com URL, instead of fetching a site that renders client-side and returns nothing. Includes the conversion and indexing tooling for adding further products and versions.",
-      "version": "1.0.0",
+      "description": "Turn the InterSystems PDF manuals into an offline, indexed Markdown corpus Claude can search, and add whichever products and versions you need: drop a PDF archive in, run one build command, and that release is searchable \u2014 about 40 seconds for a 226-book set. Ships with IRIS for Health 2026.2 (226 books, 13,160 pages, 12,752 sections) so it works on install and gives you a worked example to copy. Ask a documentation question and Claude answers from the manuals with a citation and a docs.intersystems.com URL, instead of fetching a site that renders client-side and returns nothing. Version-aware: ask for a release you have added and it uses it, or says which one it fell back to.",
+      "version": "1.1.0",
       "category": "documentation",
-      "keywords": ["intersystems", "iris", "documentation", "objectscript", "sql",
-                   "hl7", "fhir", "interoperability", "offline", "search"]
+      "keywords": [
+        "intersystems",
+        "iris",
+        "documentation",
+        "pdf-conversion",
+        "objectscript",
+        "sql",
+        "hl7",
+        "fhir",
+        "interoperability",
+        "offline",
+        "search"
+      ]
     }
-  ]
+  ],
+  "version": "1.1.0"
 }

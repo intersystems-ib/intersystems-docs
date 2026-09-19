@@ -26,8 +26,11 @@ onto them. A version directory counts as present once it has `PDF/` or `md/`,
 and as usable once `index/catalog.json` exists.
 
 `PDF/` and `index/docs.sqlite` are excluded from git — the archives are large
-and the database is derived. Everything needed to *search* is versioned; only
-*rebuilding* needs the PDF archive back in place.
+and the database is derived. The upstream repository also tracks just one set
+(`IRISForHealth/2026.2`); sets converted locally are ignored by default and work
+exactly the same, tracked or not. Nothing about *searching* depends on git: it
+depends on `md/` and `index/` being on disk. Only *rebuilding* needs the PDF
+archive back in place.
 
 **Document ids are the PDF basenames** (`GOBJ`, `RSQL`, `EHL72`) and are also the
 `KEY=` parameter on `docs.intersystems.com`. They are unique across the set,

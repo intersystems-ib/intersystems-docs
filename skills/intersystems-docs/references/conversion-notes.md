@@ -89,8 +89,13 @@ document uses mid-line; a hyperlink split across two lines becomes one link.
 ## Proving a conversion is faithful
 
 ```bash
-python3 scripts/qa_check.py --deep
+python3 scripts/qa_check.py --deep --product IRISForHealth --version 2026.2
 ```
+
+Without `--product` / `--version` it checks the default set. `--deep` adds the
+checks that read the source manuals; with no `PDF/pdfs.zip` in place it says so
+on a `!` line and runs the rest, so the Markdown-only checks still pass or fail
+honestly.
 
 Checks, per document: every PDF bookmark has a matching heading; no running
 header, footer or table-of-contents leader survived; code fences balance; front
@@ -98,6 +103,8 @@ matter is complete; every cross-document link resolves or is provably stale
 upstream; and the Markdown retains at least 95% of the characters on the PDF's
 body pages.
 
-The current corpus passes all of them: 226 documents, 13,160 pages, 12,752
-sections, every bookmark matched, median text retention 108% (the Markdown adds
-anchors and link text).
+IRIS for Health 2026.2 — the set that ships with this skill — passes all of
+them: 226 documents, 13,160 pages, 12,752 sections, every bookmark matched,
+median text retention 108% (the Markdown adds anchors and link text). Run
+`isc_docs.py doctor` for the live counts of whatever is installed here, and hold
+any set you convert yourself to the same bar.

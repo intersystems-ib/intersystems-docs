@@ -2,9 +2,21 @@
 __pycache__/
 *.pyc
 
-# Rebuildable from the Markdown in seconds; large and binary.
-*/*/index/docs.sqlite
-*/*/index/docs.sqlite.tmp
+# --- What ships ---------------------------------------------------------------
+# A download carries exactly ONE reference set — IRISForHealth/2026.2 — so the
+# plugin stays small and the point of this repository stays clear: it is the
+# converter and the skill, not a documentation mirror. Sets you build yourself
+# stay on your machine. Track one on purpose with:
+#     git add -f <Product>/<Version>/md <Product>/<Version>/index
+/*/*/md/**
+/*/*/index/**
+!/IRISForHealth/2026.2/md/**
+!/IRISForHealth/2026.2/index/**
+
+# Rebuildable from the Markdown in seconds; large and binary. Listed after the
+# re-include above so it still applies to the shipped set.
+/*/*/index/docs.sqlite
+/*/*/index/docs.sqlite.tmp
 
 # Source manuals are NOT kept in git: a single product/version zip is ~66MB and
 # each new version adds another. Keep them on disk (or in a shared drive) at

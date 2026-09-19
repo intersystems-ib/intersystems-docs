@@ -1,12 +1,24 @@
 {
   "name": "intersystems-docs",
-  "version": "1.0.0",
-  "description": "Search and read the official InterSystems product documentation offline. Ships the full IRIS for Health 2026.2 manual set (226 books, 13,160 pages, 12,752 sections) already converted from the shipped PDFs into indexed Markdown, plus a BM25 full-text search CLI and the tooling to add further products and versions. Answers questions on ObjectScript, InterSystems SQL, interoperability and productions, HL7, FHIR, DICOM, security, mirroring and system administration from the manuals themselves instead of docs.intersystems.com, which renders client-side and cannot be fetched.",
+  "version": "1.1.0",
+  "description": "Convert the InterSystems PDF manuals into indexed Markdown and search them offline. Add any product or version yourself \u2014 put the PDF archive in place, run one build command, and that release is searchable, cross-linked and citable. Includes a BM25 full-text search CLI, conversion QA tooling, and one ready set (IRIS for Health 2026.2) so it works on install. Answers questions on ObjectScript, InterSystems SQL, interoperability and productions, HL7, FHIR, DICOM, security, mirroring and system administration from the manuals themselves instead of docs.intersystems.com, which renders client-side and cannot be fetched.",
   "author": {
     "name": "Pierre-Yves Duquesnoy",
     "url": "https://github.com/intersystems-ib"
   },
   "homepage": "https://github.com/intersystems-ib/InterSystemsDocumentation",
-  "keywords": ["intersystems", "iris", "documentation", "search", "objectscript",
-               "sql", "hl7", "fhir", "interoperability", "healthshare", "offline"]
+  "keywords": [
+    "intersystems",
+    "iris",
+    "documentation",
+    "pdf-conversion",
+    "search",
+    "objectscript",
+    "sql",
+    "hl7",
+    "fhir",
+    "interoperability",
+    "healthshare",
+    "offline"
+  ]
 }
