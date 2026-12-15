@@ -33,8 +33,9 @@ python3 ~/.claude/plugins/cache/intersystems-docs/intersystems-docs/*/skills/int
 python3 ~/.claude/skills/intersystems-docs/scripts/isc_docs.py …
 ```
 
-The script finds its own documentation corpus; it needs no arguments to locate
-anything.
+The manuals live beside the scripts, in this skill's own `docs/` folder
+(`docs/<Product>/<Version>/md/<DOCID>.md`), and the script finds them with no
+arguments.
 
 | Command | Use it for |
 | --- | --- |
@@ -44,7 +45,8 @@ anything.
 | `list --grep fhir` | Which books exist on a subject. |
 | `resolve --product IRIS --version 2024.1` | Which corpus actually answers a request. |
 | `grep "<regex>"` | Exact-string sweep when full-text search is too fuzzy (a method name, an error code). |
-| `build` | Convert new PDFs and rebuild the index. |
+| `fetch [--version 2026.3]` | Download a PDF set from docs.intersystems.com (latest by default), convert and index it. |
+| `build` | Convert PDFs already on disk and rebuild the index. |
 | `doctor [--deep]` | Check the install; `--deep` re-verifies conversion fidelity. |
 
 Add `--json` to any read command for structured output, `--product` /
@@ -111,9 +113,9 @@ workflow above.)
 new release — a preview especially — can ship without some books (the 2027.1
 preview has no FHIR Server manuals). `search`, `show`, `toc`, `list` and `grep`
 then use that book from the newest older version of the same product that has
-it, never from a newer one. Search marks such hits `[2026.2]`, `list` marks the
-books `[from 2026.2]`, and `show`/`toc` print
-`! HXFHIRSTD is not in IRISForHealth 2027.1 — using IRISForHealth 2026.2`.
+it, never from a newer one. Search marks such hits `[2026.3]`, `list` marks the
+books `[from 2026.3]`, and `show`/`toc` print
+`! HXFHIRSTD is not in IRISForHealth 2027.1 — using IRISForHealth 2026.3`.
 Tell the user when an answer came from the older release. `resolve` lists which
 books are backfilled; `--no-backfill` restricts a command to the chosen set.
 
@@ -135,22 +137,23 @@ references) are not in every PDF set, and `search` will simply return nothing.
 
 ## Adding a product or a version
 
-Drop the PDF archive at `<Product>/<Version>/PDF/pdfs.zip` under the corpus root,
-then:
+Only when the user asks for it — it downloads ~70 MB and needs `PyMuPDF`:
 
 ```bash
-python3 <skill directory>/scripts/isc_docs.py build --product IRIS --version 2025.1
+python3 <skill directory>/scripts/isc_docs.py fetch                       # latest IRIS for Health
+python3 <skill directory>/scripts/isc_docs.py fetch --version 2026.1
+python3 <skill directory>/scripts/isc_docs.py fetch --product IRIS --version 2025.1
 ```
 
-Conversion is parallel, idempotent and content-hashed: a rebuild only touches
-documents whose PDF changed. The PDF archives are not kept in git, so `build`
-needs one put back in place first — it says so if it is missing. Searching and
-reading never need them. See `references/adding-a-version.md`.
+`fetch` downloads `pdfs.zip` from docs.intersystems.com, reads the release from
+the PDFs' own metadata, stores it at `docs/<Product>/<Version>/PDF/pdfs.zip` and
+builds it — about 40 seconds. `build` converts an archive already in place.
+Conversion is idempotent and content-hashed: a rebuild only touches documents
+whose PDF changed. See `references/adding-a-version.md`.
 
-The corpus root is found in this order: `$ISC_DOCS_ROOT` →
-`~/.config/isc-docs/config.json` (`{"root": "…"}`) → **the install this skill
-lives in** (so a plugin install carries its own corpus) →
-`~/dev/InterSystemsDocumentation`.
+The documentation root is found in this order: `--root` → `$ISC_DOCS_ROOT` →
+`~/.config/isc-docs/config.json` (`{"root": "…"}`) → **this skill's own
+`docs/` folder**.
 
 The full-text index is not distributed — it is large, binary and derived — so
 **the first search after an install builds it**, which takes about a second and

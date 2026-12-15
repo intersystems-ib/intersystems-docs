@@ -89,7 +89,7 @@ document uses mid-line; a hyperlink split across two lines becomes one link.
 ## Proving a conversion is faithful
 
 ```bash
-python3 scripts/qa_check.py --deep --product IRISForHealth --version 2026.2
+python3 scripts/qa_check.py --deep --product IRISForHealth --version 2026.3
 ```
 
 Without `--product` / `--version` it checks the default set. `--deep` adds the
@@ -103,8 +103,9 @@ matter is complete; every cross-document link resolves or is provably stale
 upstream; and the Markdown retains at least 95% of the characters on the PDF's
 body pages.
 
-IRIS for Health 2026.2 — the set that ships with this skill — passes all of
-them: 226 documents, 13,160 pages, 12,752 sections, every bookmark matched,
-median text retention 108% (the Markdown adds anchors and link text). Run
+IRIS for Health 2026.3 — the set that ships with this skill — passes all of
+them: 227 documents, 13,520 pages, 12,886 sections, and 95.6% of its
+cross-document links resolve (the rest point at anchors or books the upstream
+PDFs do not define either). Run
 `isc_docs.py doctor` for the live counts of whatever is installed here, and hold
 any set you convert yourself to the same bar.

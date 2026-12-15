@@ -1,68 +1,53 @@
-# InterSystems Documentation — convert the manuals, then search them
+# intersystems-docs
 
-Turn any InterSystems PDF documentation set into clean, indexed Markdown, and
-get a Claude Code skill that searches it and answers with a citation and a
-`docs.intersystems.com` URL.
+The official InterSystems manuals as indexed Markdown, plus a Claude Code skill
+that searches them and answers with a citation and a `docs.intersystems.com`
+URL.
 
-The point is to stop paying for documentation twice. `docs.intersystems.com`
-renders client-side, so fetching a page returns an empty shell; the PDFs are
-authoritative but opaque to text tooling. Point this at a PDF archive once and
-every section becomes reachable in milliseconds — by Claude or from a shell.
+`docs.intersystems.com` renders client-side, so fetching a page returns an empty
+shell. The PDFs are authoritative but opaque to text tooling. This plugin
+converts the PDFs once, so every section of every manual takes milliseconds to
+reach, for Claude or from a shell.
 
-**The repository is the converter and the skill.** It is not a documentation
-mirror: you bring the manuals for the products and versions you care about, and
-[Part 1](#part-1--add-a-documentation-set) is the whole procedure. Adding a set
-is roughly *drop the zip in, run one command, commit the Markdown* — about a
-minute of work and 40 seconds of CPU.
-
-One set is included so that it works the moment you install it, and so there is
-a worked example to copy:
+It works on install: one documentation set ships inside the skill.
 
 | Included set | Documents | Pages | Sections |
 | --- | ---: | ---: | ---: |
-| IRIS for Health 2026.2 | 226 | 13,160 | 12,752 |
+| IRIS for Health 2026.3 | 227 | 13,520 | 12,886 |
 
-That is ~30 MB. Anything else — another release, IRIS, HealthShare, Ensemble,
-Caché — you convert yourself and keep in your own clone.
-
-**The source PDFs are deliberately not stored here.** They are large (~66 MB per
-version), they are InterSystems' to distribute, and nothing needs them except a
-rebuild.
+Any other release (IRIS, an older IRIS for Health, a preview) is one command
+away: `isc_docs.py fetch` downloads its PDF archive from docs.intersystems.com
+and converts it in about 40 seconds.
 
 ---
 
 # Install
 
-## Install as a plugin (recommended)
+## As a plugin (recommended)
 
-This repository is itself a Claude Code marketplace. Installing the plugin
-brings the skill, the converter and the one included set (IRIS for Health
-2026.2) — about 30 MB, working out of the box.
-
-In Claude Code:
+This repository is itself a Claude Code marketplace. In Claude Code:
 
 ```
-/plugin marketplace add intersystems-ib/InterSystemsDocumentation
+/plugin marketplace add intersystems-ib/intersystems-docs
 /plugin install intersystems-docs@intersystems-docs
 ```
 
 The repository is private, so your GitHub account needs access to
 `intersystems-ib`. Updates come through `/plugin update`.
 
-**The first search builds the search index** (about a second, printed as a
-one-line notice). The index is derived from the Markdown and is an order of
-magnitude larger, so it is not shipped.
+Requirements: Python 3.9+ and SQLite with FTS5 (standard on macOS and most Linux
+builds). Searching and reading use the standard library only. `fetch` and
+`build` also need `PyMuPDF` (`pip install pymupdf`).
 
-## Install as a clone (to add your own sets)
+**The first search builds the search index.** It takes about a second and prints
+a one-line notice. The index is derived from the Markdown and is about ten times
+larger, so it is not shipped.
 
-**Use this if you intend to add documentation sets** — Part 1 below. The clone
-stays the source of truth, converted sets land beside the included one, and
-edits take effect with no reinstall.
+## As a clone (to work on the converter)
 
 ```bash
-git clone git@github.com:intersystems-ib/InterSystemsDocumentation.git
-cd InterSystemsDocumentation
-ln -s "$PWD/skills/intersystems-docs" ~/.claude/skills/intersystems-docs
+git clone git@github.com:intersystems-ib/intersystems-docs.git
+ln -s "$PWD/intersystems-docs/skills/intersystems-docs" ~/.claude/skills/intersystems-docs
 ```
 
 Restart Claude Code, then check it:
@@ -71,142 +56,60 @@ Restart Claude Code, then check it:
 python3 ~/.claude/skills/intersystems-docs/scripts/isc_docs.py doctor
 ```
 
-Do **not** run both installs at once — you would get the same skill twice.
-
-Requirements: Python 3.9+ and SQLite with FTS5 (standard on macOS and most Linux
-builds). Searching and reading use the standard library only. `PyMuPDF` is needed
-just to *build* — see Part 1.
+Do **not** use both installs at once, or you get the same skill twice.
 
 ---
 
-# Part 1 — Add a documentation set
+# Where everything is once installed
 
-## 1. Get the PDF archive
-
-InterSystems ships the documentation as a PDF archive per product and version.
-On a running instance the manuals are also under
-`<install-dir>/csp/docbook/pdfs/`. Any zip works — the converter walks it for
-`*.pdf` at any depth, and loose `*.pdf` files are picked up too.
-
-## 2. Put the archive in place — temporarily
+Everything is in one folder, the skill's own:
 
 ```
-<repo>/<Product>/<Version>/PDF/pdfs.zip
+~/.claude/plugins/cache/intersystems-docs/intersystems-docs/<plugin version>/
+└── skills/intersystems-docs/
+    ├── SKILL.md                     what Claude reads
+    ├── scripts/isc_docs.py          the one command: search, show, fetch, build…
+    ├── references/                  layout, conversion notes, the build runbook
+    └── docs/                        the manuals
+        ├── corpus.json              product registry: aliases, fallbacks, URLs
+        └── IRISForHealth/2026.3/
+            ├── md/<DOCID>.md        one Markdown file per manual (GOBJ.md, RSQL.md…)
+            ├── index/               catalog, section index, SQLite full-text index
+            └── PDF/pdfs.zip         the source archive, only after a fetch or build
 ```
 
-Use the directory names already in `corpus.json` (`IRISForHealth`, `IRIS`,
-`HealthShare`, `Ensemble`, `Cache`) so aliases and the fallback chain keep
-working. A genuinely new product needs an entry there:
+With a clone the same tree sits under `skills/intersystems-docs/` in the
+repository.
 
-```json
-"IRIS": {
-  "urlkey": "iris",
-  "aliases": ["iris", "intersystems iris"],
-  "fallback_products": ["IRISForHealth"]
-}
-```
+`isc_docs.py doctor` prints the folder in use (`root:`) and every set in it.
+Point `ISC_DOCS_ROOT`, or `~/.config/isc-docs/config.json` with
+`{"root": "…"}`, at another folder to keep the manuals somewhere else.
 
-`urlkey` plus the version without its dot builds the `docs.intersystems.com`
-URL — `iris` + `20251` → `…/iris20251/…?KEY=GOBJ`. Check one URL in a browser
-after the first build.
-
-**The archive is ignored by git and does not need to be kept.** Once the build
-is done you can delete it; the converted Markdown is what gets committed. Keep
-it only if you expect to re-run the converter itself.
-
-## 3. Build
-
-```bash
-python3 skills/intersystems-docs/scripts/isc_docs.py build --product IRIS --version 2025.1
-```
-
-Roughly 40 seconds for a 226-document set on 8 cores. Conversion is the slow
-half; indexing takes about a second.
-
-| Flag | Effect |
-| --- | --- |
-| `--jobs N` | worker processes; defaults to CPUs − 2 |
-| `--force` | reconvert even when the PDF is unchanged |
-| `--only GSQL,RCOS` | just these documents — the fast loop when tuning |
-| `--images` | extract screenshots into `md/assets/<DOCID>/` |
-| `--dry-run` | convert and report, write nothing |
-
-Builds are incremental, content-hashed and deterministic: re-running with no new
-PDFs reports `0 converted, 226 unchanged` in a fraction of a second, and an
-unchanged document is never rewritten, so it never shows up in `git diff`.
-
-Needs `PyMuPDF` (`pip install pymupdf`). It is the only non-stdlib dependency,
-and only this step uses it.
-
-## 4. Verify
-
-```bash
-python3 skills/intersystems-docs/scripts/qa_check.py --deep
-python3 skills/intersystems-docs/scripts/isc_docs.py search "mirroring" --product IRIS --version 2025.1
-```
-
-`qa_check` proves the conversion is faithful, per document: every PDF bookmark
-has a matching heading, no running header/footer or table-of-contents leaders
-survived, code fences balance, front matter is complete, every cross-document
-link resolves or is provably stale upstream, and the Markdown retains at least
-95% of the characters on the PDF's body pages. Treat any reported problem as a
-conversion bug — the checks are tuned to be silent when the corpus is right.
-
-The included set passes every check: **226/226 documents, every one of its
-~12,750 bookmarks matched, median text retention 108%** (the Markdown adds
-anchors and link text). Hold your own sets to the same bar — a clean
-`qa_check` run is the signal that a set is ready to commit.
-
-## 5. Keep it — in your clone, or just on disk
-
-A converted set works the moment it exists on disk. Nothing has to be committed:
-`search`, `show` and `resolve` pick up every set under the corpus root, tracked
-or not.
-
-To version one in your own clone, force past the ignore rule — this repository
-deliberately tracks only the included set, so anything you build is ignored by
-default:
-
-```bash
-git add -f IRIS/2025.1/md IRIS/2025.1/index
-git add corpus.json          # only if you added or changed a product entry
-git commit -m "Add IRIS 2025.1 documentation"
-```
-
-`.gitignore` still keeps `*.zip`, `*.pdf` and the rebuildable `docs.sqlite` out,
-so you commit Markdown and index metadata and nothing else. You can now delete
-the archive from `PDF/`.
-
-**Before pushing converted manuals anywhere, read
-[Licence and distribution](#licence-and-distribution).** They are InterSystems'
-copyrighted documentation.
-
-## Refreshing an existing version
-
-Put the new archive back in place and re-run `build`. Only documents whose PDF
-bytes changed are reconverted. If you change the *converter* rather than the
-PDFs, pass `--force`, since nothing else would trigger a rebuild.
+**A plugin update installs a new version folder.** Sets you fetched into the old
+one are not carried over. Run `fetch` again after an update (about 40 seconds
+each), or keep extra sets in a folder of your own with `ISC_DOCS_ROOT`.
 
 ---
 
-# Part 2 — Using the skill
+# Using the skill
 
 ## Three ways to call it
 
-**1. Automatically.** Ask a documentation question in plain language; the skill
-triggers on its own:
+**1. Automatically.** Ask a documentation question in plain language and the
+skill triggers on its own:
 
 > *"search the InterSystems docs for how to restart a production"*
 > *"what do the docs say about mirroring?"*
 > *"¿qué dice la documentación sobre DTL?"*
 
-**2. By name.** `/intersystems-docs`, optionally with an argument —
-`/intersystems-docs restart a production`.
+**2. By name.** `/intersystems-docs:intersystems-docs`, optionally with an
+argument: `/intersystems-docs:intersystems-docs restart a production`. With a
+clone install it is `/intersystems-docs`.
 
 **3. From a shell**, with no Claude involved:
 
 ```bash
-S=~/.claude/skills/intersystems-docs/scripts/isc_docs.py
+S=~/.claude/skills/intersystems-docs/scripts/isc_docs.py   # or the plugin path above
 
 python3 $S search "HL7 routing rule set"     # ranked sections across every book
 python3 $S show EHL72#EHL72_ruleset          # print exactly that section
@@ -216,15 +119,15 @@ python3 $S grep "SetlTrn"                    # exact-string sweep
 python3 $S doctor                            # check the install
 ```
 
-## How the skill works
+## How it works
 
 `search` returns ranked sections, each with a `DOC#ANCHOR` reference, the file
 and line range, and a snippet. `show` takes that reference and prints one
-section — never a whole book (`RSQL.md` alone is 2.1 MB). This search-then-show
-loop is what keeps a documentation lookup cheap in context.
+section, never a whole book (`RSQL.md` alone is 2.2 MB). This search-then-show
+loop keeps a documentation lookup cheap in context.
 
-Documents are named by their InterSystems document id — `GOBJ.md`, `RSQL.md`,
-`EHL72.md` — which is also the `KEY=` parameter on `docs.intersystems.com` and
+Documents are named by their InterSystems document id (`GOBJ.md`, `RSQL.md`,
+`EHL72.md`), which is also the `KEY=` parameter on `docs.intersystems.com` and
 the target of every cross-document link.
 
 ## Command reference
@@ -235,10 +138,11 @@ the target of every cross-document link.
 | `show DOC#ANCHOR` | Print one section. Add `--children` for its subsections. |
 | `toc DOC --depth 2` | The shape of one book. |
 | `list --grep <text>` | Which books exist on a subject. |
-| `resolve --product IRIS --version 2024.1` | Which corpus answers a request. |
+| `resolve --product IRIS --version 2024.1` | Which set answers a request. |
 | `grep "<regex>"` | Exact-string sweep (a method name, an error code). |
+| `fetch [--product P] [--version V]` | Download a release's PDFs from docs.intersystems.com, convert and index them. |
+| `build` | Convert PDFs already on disk and rebuild the index. |
 | `index` | Rebuild the search index from the Markdown. No PDFs, no PyMuPDF. |
-| `build` | Convert new PDFs and rebuild the index (Part 1). |
 | `doctor [--deep]` | Check the install; `--deep` re-verifies conversion fidelity. |
 
 Add `--json` to any read command for structured output, `--product` /
@@ -246,27 +150,27 @@ Add `--json` to any read command for structured output, `--product` /
 
 ## Products and versions
 
-Product names match loosely — `iris4h`, `iris for health`, `health connect` and
+Product names match loosely: `iris4h`, `iris for health`, `health connect` and
 `IRISForHealth` all resolve to the same set. When a requested product or version
 is absent, the tools fall back to the nearest available one and announce it on a
 line starting with `!`:
 
 ```
-! IRIS 2024.1 not available — using IRISForHealth 2026.2
+! IRIS 2024.1 not available — using IRISForHealth 2026.3
 ```
 
 The order is: the requested version → the highest older version of that product
 → the closest newer one → the product's fallback chain (IRIS for Health → IRIS →
-HealthShare → Ensemble). Aliases and chains live in `corpus.json`.
+HealthShare → Ensemble). Aliases and chains live in `docs/corpus.json`.
 
 Fallback also works one book at a time. When the chosen set lacks a book that an
-older version of the same product has — a preview release often ships without
-some manuals — `search`, `show`, `toc`, `list` and `grep` use the book from the
+older version of the same product has (a preview release often ships without
+some manuals), `search`, `show`, `toc`, `list` and `grep` use the book from the
 newest older version that has it, never from a newer one, and label it:
 
 ```
- 4. HXFHIROVW#HXFHIROVW_server_arch_interactions [2026.2]   3 FHIR Server: An Introduction > …
-! HXFHIRSTD is not in IRISForHealth 2027.1 — using IRISForHealth 2026.2
+ 4. HXFHIROVW#HXFHIROVW_server_arch_interactions [2026.3]   3 FHIR Server: An Introduction > …
+! HXFHIRSTD is not in IRISForHealth 2027.1 — using IRISForHealth 2026.3
 ```
 
 `resolve` lists the backfilled books; `--no-backfill` keeps a command to the
@@ -274,23 +178,75 @@ chosen set alone.
 
 ---
 
-# What is and is not in git
+# Adding a release
 
-Versioned: the converted Markdown, the index metadata, the tooling, the skill.
+```bash
+python3 $S fetch                                  # latest IRIS for Health
+python3 $S fetch --version 2026.1                 # a specific release
+python3 $S fetch --product IRIS --version 2025.1  # another product
+```
+
+`fetch` downloads
+`https://docs.intersystems.com/<product><version>/csp/docbook/pdfs.zip` (about
+70 MB; `latest` is the current release), reads the release number from the
+PDFs' own metadata, stores the archive at
+`docs/<Product>/<Version>/PDF/pdfs.zip`, then converts and indexes it. Not every
+version has an archive (2025.2 has none), and `fetch` says so.
+
+For an archive you already have (from an instance's
+`<install-dir>/csp/docbook/pdfs/`, say), put it at
+`docs/<Product>/<Version>/PDF/pdfs.zip` and run
+`build --product <Product> --version <Version>`. Builds are incremental,
+content-hashed and deterministic: an unchanged PDF is never reconverted and its
+Markdown is never rewritten. `--force` reconverts anyway (after changing the
+converter); `--only GSQL,RCOS` limits a build to some books.
+
+A new product needs an entry in `docs/corpus.json`. Its `urlkey` plus the version
+without its dot form both the download URL and the citation URL:
+
+```json
+"IRIS": {
+  "urlkey": "iris",
+  "aliases": ["iris", "intersystems iris"],
+  "fallback_products": ["IRISForHealth"]
+}
+```
+
+Then verify the conversion:
+
+```bash
+python3 skills/intersystems-docs/scripts/qa_check.py --deep --version 2026.3
+```
+
+`qa_check` checks each document: every PDF bookmark has a matching heading, no
+running header, footer or table-of-contents leader survived, code fences
+balance, front matter is complete, every cross-document link resolves or is
+provably stale upstream, and the Markdown keeps at least 95% of the characters
+on the PDF's body pages. The included set passes every check. Treat any reported
+problem as a conversion bug.
+
+Full runbook: `skills/intersystems-docs/references/adding-a-version.md`.
+
+## Changing the shipped set (maintainers)
+
+The repository tracks exactly one set; everything else under `docs/` is ignored
+by git. To ship a newer release, `fetch` it, run `qa_check --deep`, change the
+version in the two re-include lines of `.gitignore`, `git rm -r --cached` the
+old set, `git add` the new one, and update the figures in this README, in
+`references/conversion-notes.md` and in `.claude-plugin/*.json`.
+
+---
+
+# What is and is not in git
 
 | Excluded | Why | Consequence |
 | --- | --- | --- |
-| `**/PDF/*.zip`, `*.pdf` | ~66 MB per version, and nothing needs them except a rebuild | A clone can search everything but cannot re-convert until an archive is supplied |
-| `**/index/docs.sqlite` | 50 MB binary, fully derived | `isc_docs.py build` regenerates it in about a second |
-| Every converted set except `IRISForHealth/2026.2` | The repository is the converter, not a documentation mirror — and a download stays ~30 MB | Sets you build live on disk and work normally; track one on purpose with `git add -f` |
+| `*.zip`, `*.pdf` | ~70 MB per release, and nothing needs them except a rebuild | `fetch` downloads them again when needed |
+| `**/index/docs.sqlite` | 50 MB binary, fully derived | Built on first search, in about a second |
+| Every set except `IRISForHealth/2026.3` | Keeps the plugin at ~30 MB | Sets you fetch work normally; track one on purpose with `git add -f` |
 
-Every command says so plainly when the PDFs are absent — `doctor` reports
-`no source PDFs (search works, rebuilding needs them)`.
-
-`.gitattributes` routes `*.zip` and `*.pdf` through **git-lfs**, so if you ever
-decide an archive should be versioned after all, `git add -f path/to/pdfs.zip`
-stores it as an LFS object instead of bloating the pack. Run `git lfs install`
-once per clone first.
+`.gitattributes` routes `*.zip` and `*.pdf` through git-lfs, should an archive
+ever be versioned deliberately.
 
 # How the conversion works
 
@@ -298,48 +254,43 @@ The manuals are RenderX XEP output from InterSystems' DocBook source, which make
 them unusually structured. The converter uses that structure instead of guessing
 from layout:
 
-- **headings come from the PDF bookmark tree**, never from on-page text — page
+- **headings come from the PDF bookmark tree**, never from on-page text. Page
   text is sometimes kerned into `1 SDA:The Intermediary Format`, and font size
   does not track heading level;
 - **named destinations become `<a id>` anchors**, so cross-document references
-  turn into working relative links — `[SELECT](RSQL.md#RSQL_select)`;
+  turn into working relative links: `[SELECT](RSQL.md#RSQL_select)`;
 - fonts map onto structure: Courier 8 is a code block, Courier 9.5 is inline
   code, Times-Italic is emphasis, bold `Note:` becomes a GitHub alert;
 - paragraphs, code blocks and tables that straddle a page break are stitched back
   together; page furniture is stripped; end-of-line hyphenation is undone without
   breaking genuine compounds like `built-in`.
 
-Screenshots are omitted by default (`--images` extracts them) and vector diagrams
-are flattened to their labels. Full mapping and known limits:
+Screenshots are omitted by default (`build --images` extracts them) and vector
+diagrams are flattened to their labels. Full mapping and known limits:
 `skills/intersystems-docs/references/conversion-notes.md`.
 
-# Layout
+# Repository layout
 
 ```
-├── corpus.json                  product registry: aliases, fallback chain, URL template
-├── IRISForHealth/2026.2/        the one included set — the template for your own
-│   ├── PDF/                     where an archive goes during a build (not versioned)
-│   ├── md/<DOCID>.md            226 converted manuals (25 MB)
-│   └── index/                   catalog, section index, SQLite FTS5
-├── <Product>/<Version>/         every set you add: same shape, not tracked here
 ├── .claude-plugin/              marketplace.json + plugin.json
-└── skills/intersystems-docs/    the skill and all the tooling
+└── skills/intersystems-docs/    the plugin's only skill: everything lives here
     ├── SKILL.md
     ├── scripts/{isc_docs,pdf2md,build_index,qa_check,common}.py
-    └── references/
-        ├── corpus-layout.md     directory contract, front matter, index schemas
-        ├── conversion-notes.md  what each PDF construct becomes, and the limits
-        └── adding-a-version.md  the build runbook
+    ├── references/
+    │   ├── corpus-layout.md     directory contract, front matter, index schemas
+    │   ├── conversion-notes.md  what each PDF construct becomes, and the limits
+    │   └── adding-a-version.md  the fetch and build runbook
+    └── docs/
+        ├── corpus.json
+        └── IRISForHealth/2026.3/{md,index}
 ```
 
 # Licence and distribution
 
 The converted manuals are **InterSystems Corporation's copyrighted
 documentation**, reproduced here for internal use. Keep this repository private
-and do not redistribute the contents of `*/md/` — that applies to the included
-set and to every set you convert.
+and do not redistribute the contents of `docs/*/*/md/`. That applies to the
+included set and to every set you fetch.
 
-The tooling under `skills/` is the shareable part: it contains no documentation
-content and builds a corpus from whatever PDFs you supply. That separation is
-why only one set is tracked here — the repository is meant to be judged, and
-reused, as a converter.
+The tooling under `scripts/` contains no documentation content and builds a
+corpus from PDFs that InterSystems publishes on docs.intersystems.com.

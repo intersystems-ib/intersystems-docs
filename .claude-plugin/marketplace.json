@@ -5,15 +5,15 @@
     "url": "https://github.com/intersystems-ib"
   },
   "metadata": {
-    "description": "Convert any InterSystems PDF documentation set into indexed, searchable Markdown for Claude Code \u2014 with one set included to start from.",
-    "version": "1.1.0"
+    "description": "The InterSystems manuals as indexed, searchable Markdown for Claude Code, with a command that fetches any release.",
+    "version": "1.2.0"
   },
   "plugins": [
     {
       "name": "intersystems-docs",
       "source": "./",
-      "description": "Turn the InterSystems PDF manuals into an offline, indexed Markdown corpus Claude can search, and add whichever products and versions you need: drop a PDF archive in, run one build command, and that release is searchable \u2014 about 40 seconds for a 226-book set. Ships with IRIS for Health 2026.2 (226 books, 13,160 pages, 12,752 sections) so it works on install and gives you a worked example to copy. Ask a documentation question and Claude answers from the manuals with a citation and a docs.intersystems.com URL, instead of fetching a site that renders client-side and returns nothing. Version-aware: ask for a release you have added and it uses it, or says which one it fell back to.",
-      "version": "1.1.0",
+      "description": "Search the InterSystems manuals offline and answer with a citation and a docs.intersystems.com URL, instead of fetching a site that renders client-side and returns nothing. Ships IRIS for Health 2026.3 (227 books, 13,520 pages, 12,886 sections) inside the skill, so it works on install. `isc_docs.py fetch` downloads another release's PDF archive from docs.intersystems.com and converts it in about 40 seconds. Version-aware: ask for a release you have and it uses it, or says which one it fell back to.",
+      "version": "1.2.0",
       "category": "documentation",
       "keywords": [
         "intersystems",
@@ -30,5 +30,5 @@
       ]
     }
   ],
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

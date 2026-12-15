@@ -1,0 +1,2505 @@
+{
+ "docs": {
+  "AADAN": {
+   "pdf_sha256": "4fde59411cfaa8a31ff4f7ac36d2a7646dcbe4a8abdbbbd2e871df7ca190f50d",
+   "stats": {
+    "bookmarks": 8,
+    "code_blocks": 6,
+    "figures": 0,
+    "headings": 8,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AAUDIT": {
+   "pdf_sha256": "e568ed6cda9575e09882c1c2485cbac604f39d0c1c6d92b72bef15baafb744a9",
+   "stats": {
+    "bookmarks": 26,
+    "code_blocks": 7,
+    "figures": 0,
+    "headings": 26,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "AAUTHN": {
+   "pdf_sha256": "9f86a13bb53520c1852a9a251ab249456bece2b5fbb80d5fc7ad1eb3928925d6",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 5,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AAUTHZ": {
+   "pdf_sha256": "95dc04394c7df4ab20d710b28841ab91162d95bc49a3b83cfa0e22cc849d72f3",
+   "stats": {
+    "bookmarks": 3,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 3,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ABIT": {
+   "pdf_sha256": "b4b1c65ed5344c6e7373dc85ef6e6b1ae11b679b17c3d5926f818569d9deabe6",
+   "stats": {
+    "bookmarks": 16,
+    "code_blocks": 53,
+    "figures": 0,
+    "headings": 16,
+    "tables": 3,
+    "warnings": 0
+   }
+  },
+  "AB_idesetup": {
+   "pdf_sha256": "743dd5389575ff844fb3c24307afe1d81c270aad045d8a4b8c401013ee942180",
+   "stats": {
+    "bookmarks": 19,
+    "code_blocks": 3,
+    "figures": 0,
+    "headings": 19,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ACLASSREF": {
+   "pdf_sha256": "4adf93dde33c35a7603d41593659f6d86bc5c0e3698a7af2e66b3c70e9d3303c",
+   "stats": {
+    "bookmarks": 0,
+    "code_blocks": 1,
+    "figures": 0,
+    "headings": 0,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ACLOUD": {
+   "pdf_sha256": "eab0fbee0dd034ef2bd6c39b3bc145430252b32fd1f10fb9c9ee320fb525016a",
+   "stats": {
+    "bookmarks": 13,
+    "code_blocks": 3,
+    "figures": 0,
+    "headings": 13,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ACLS": {
+   "pdf_sha256": "fb59f4e3c40974ec327dd3c78b6c9d9a9a38bd9eafbc2eff26f5a2ac712719a4",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 5,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ACMF": {
+   "pdf_sha256": "0e2fa02674406709c373d2f85b705862e2c40b6e110155a03b9b0bf689b200ce",
+   "stats": {
+    "bookmarks": 18,
+    "code_blocks": 37,
+    "figures": 16,
+    "headings": 18,
+    "tables": 7,
+    "warnings": 0
+   }
+  },
+  "ACODESCAN": {
+   "pdf_sha256": "ae61f4475e5e865ebae67763e86ec67e393ec7da3c2f6f437273bd19032e301d",
+   "stats": {
+    "bookmarks": 6,
+    "code_blocks": 7,
+    "figures": 0,
+    "headings": 6,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ACVENDIAN": {
+   "pdf_sha256": "cd8ab8e7c1f466fac681edc79e75f823b534798077521ab99649e86357c9b806",
+   "stats": {
+    "bookmarks": 4,
+    "code_blocks": 2,
+    "figures": 0,
+    "headings": 4,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ADCHA": {
+   "pdf_sha256": "4e5c50d9b3ce8b2d0c23876a693c84f923c0cc1d7d3cf3d1b8a7b55c040b441e",
+   "stats": {
+    "bookmarks": 7,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 7,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "ADEPLOY": {
+   "pdf_sha256": "dbde2a03a6add5345f1ced3dd76f1b1f21a94c92ed43a60c4264a34a6846ec63",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 5,
+    "figures": 0,
+    "headings": 5,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ADICTIONARY": {
+   "pdf_sha256": "d0cbaec3410bedf9b0d97da276c0dc186a289a9148041b41b76b3c6421d5d205",
+   "stats": {
+    "bookmarks": 4,
+    "code_blocks": 3,
+    "figures": 0,
+    "headings": 4,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "ADM": {
+   "pdf_sha256": "d1de4a21673a50f3841ba7e6a1564d7c4a2711394eec5de244a106502e2f6995",
+   "stats": {
+    "bookmarks": 17,
+    "code_blocks": 25,
+    "figures": 7,
+    "headings": 17,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "ADOCK": {
+   "pdf_sha256": "4c9a2b3c19a5022bf290df34ba5238d3a27bd4df7a0d965096eb4c3d9a75ba86",
+   "stats": {
+    "bookmarks": 23,
+    "code_blocks": 32,
+    "figures": 8,
+    "headings": 23,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "AECW": {
+   "pdf_sha256": "76c3dcb2f30b09f4902c7e3b473d66b5da2ec3edbe562ed5a63b7c662ea45c88",
+   "stats": {
+    "bookmarks": 3,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 3,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AENCRYPT": {
+   "pdf_sha256": "c5585d4279bfece738f45914b42fa07def9d0c53ee9eb07d9c3a734953d87c6d",
+   "stats": {
+    "bookmarks": 0,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 0,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AETN": {
+   "pdf_sha256": "e97a0080cb22b12a13833d37b76f0bb7c2626b1c3f2c615afffc676cc06fe99e",
+   "stats": {
+    "bookmarks": 0,
+    "code_blocks": 3,
+    "figures": 0,
+    "headings": 0,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AFHIREXP": {
+   "pdf_sha256": "0add90a611721b899807fef11a81ceef56d09bf197f1a0e273a1c30862342564",
+   "stats": {
+    "bookmarks": 3,
+    "code_blocks": 0,
+    "figures": 1,
+    "headings": 3,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AFILEMAN": {
+   "pdf_sha256": "92ca1e961069caf2b226780177eb2d9786d2d8dde304fe79e4358a83951b4ee0",
+   "stats": {
+    "bookmarks": 12,
+    "code_blocks": 8,
+    "figures": 1,
+    "headings": 12,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "AFL_adonet": {
+   "pdf_sha256": "c9b9617468f60d78e22c02b23f4955cc390fbe6ee7b988a66b79ece86ceb0a04",
+   "stats": {
+    "bookmarks": 8,
+    "code_blocks": 5,
+    "figures": 0,
+    "headings": 8,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AFL_containers": {
+   "pdf_sha256": "3e95555c73de04364b36adc2f94ec715069ddc5697d1d7005636bd6736360643",
+   "stats": {
+    "bookmarks": 8,
+    "code_blocks": 5,
+    "figures": 0,
+    "headings": 8,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AFL_dataresil": {
+   "pdf_sha256": "5534ad50ce516d21e0f8817c87f80a501ac0ba9b7e8fdd57192dca6ffbbd23df",
+   "stats": {
+    "bookmarks": 8,
+    "code_blocks": 13,
+    "figures": 0,
+    "headings": 8,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AFL_ecp": {
+   "pdf_sha256": "a6f5cb7d709732adcb78010fcbae15f24cf074ed58b2435ab5424cef6d229994",
+   "stats": {
+    "bookmarks": 4,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 4,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AFL_epython": {
+   "pdf_sha256": "5977c75b57a7e69bf2747e54cd6f006a25dbdf3af4de3aab02facc56ed93e596",
+   "stats": {
+    "bookmarks": 15,
+    "code_blocks": 31,
+    "figures": 0,
+    "headings": 15,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AFL_icm": {
+   "pdf_sha256": "daea1d41baa0113f8e32070315d123949c447cc3966adacbdb988604ec55838d",
+   "stats": {
+    "bookmarks": 15,
+    "code_blocks": 25,
+    "figures": 2,
+    "headings": 15,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "AFL_jdbc": {
+   "pdf_sha256": "cc5c4143555c4282fba551a53a9eea99a23d6f8ad7829ef37e4cfe64eaf52821",
+   "stats": {
+    "bookmarks": 7,
+    "code_blocks": 2,
+    "figures": 0,
+    "headings": 7,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AFL_netxep": {
+   "pdf_sha256": "2bc52cfabfbec58f018ff5e6f5aaa7f2c76a8122d5910b723540e8521f12600b",
+   "stats": {
+    "bookmarks": 8,
+    "code_blocks": 2,
+    "figures": 0,
+    "headings": 8,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AFL_sharding": {
+   "pdf_sha256": "967855af4e47d695331a75f7031d0c9b0f0098eab90e06cc4b8ca15bcbec5389",
+   "stats": {
+    "bookmarks": 4,
+    "code_blocks": 0,
+    "figures": 5,
+    "headings": 4,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "AFL_xep": {
+   "pdf_sha256": "a9b9e99d9cb810e91656e79910beccd653ac9c61d02877ae4493380500a8874d",
+   "stats": {
+    "bookmarks": 7,
+    "code_blocks": 2,
+    "figures": 0,
+    "headings": 7,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AFNS": {
+   "pdf_sha256": "74378c51fc22fc74970a55b4e6d662fa3ae606aa02ee18bcc1820811ecb5f4dc",
+   "stats": {
+    "bookmarks": 7,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 7,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AGBL": {
+   "pdf_sha256": "4f0a62fdc686684c13bdf693546795396e78d1415ee83cf318294251adc97cce",
+   "stats": {
+    "bookmarks": 10,
+    "code_blocks": 1,
+    "figures": 0,
+    "headings": 10,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AGSIZE": {
+   "pdf_sha256": "5493ccecc4660a941252252c3bd61ae8277766a4032c48fce51013fb6f2a6906",
+   "stats": {
+    "bookmarks": 2,
+    "code_blocks": 11,
+    "figures": 0,
+    "headings": 2,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AGSOB": {
+   "pdf_sha256": "b402f39ab1b89ec94e15eb5dad14929b6070f4fb4f1408ebe9c4deae80df4a31",
+   "stats": {
+    "bookmarks": 6,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 6,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AGSOO": {
+   "pdf_sha256": "0299511c69c6a04df32d239f6f61ef73427136dc39e5e71197c7ad098583bb37",
+   "stats": {
+    "bookmarks": 9,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 9,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AGSOS": {
+   "pdf_sha256": "c2098b6fdef14254fa7d3417bbf79949baee6bb4975622da504667d229afb6f8",
+   "stats": {
+    "bookmarks": 4,
+    "code_blocks": 13,
+    "figures": 0,
+    "headings": 4,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AHXDT": {
+   "pdf_sha256": "d66e4bada586cdbd47074d8bce0433663d7798e1410af56836c48c177dc0b435",
+   "stats": {
+    "bookmarks": 4,
+    "code_blocks": 1,
+    "figures": 0,
+    "headings": 4,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AHXIHOVW": {
+   "pdf_sha256": "a36d15d57896eea2cdd6ed0f58b7525ca6bf274d262c91c7d49a3a03bf3ca034",
+   "stats": {
+    "bookmarks": 4,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 4,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AHXTRACE": {
+   "pdf_sha256": "fd5e9e89e5e768eb5ce8cae15c635bbc663e775a7c023cc1231cf38db7515bf5",
+   "stats": {
+    "bookmarks": 1,
+    "code_blocks": 1,
+    "figures": 0,
+    "headings": 1,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AIPM": {
+   "pdf_sha256": "d4a1b7a1b10619d9ae2de60b53bbbbae71a4fab58db3281843ab646991ba4569",
+   "stats": {
+    "bookmarks": 8,
+    "code_blocks": 6,
+    "figures": 0,
+    "headings": 8,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ALEGERR": {
+   "pdf_sha256": "6708fe9abf2a379a15a63ec38fd3b0fd21272a3cb98a1734220c67183a02cd8a",
+   "stats": {
+    "bookmarks": 26,
+    "code_blocks": 27,
+    "figures": 3,
+    "headings": 26,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ALEGROU": {
+   "pdf_sha256": "ac466a957debe22ebf9365ed2cf39111920340d2c2b2f81cf452dacaf37425c7",
+   "stats": {
+    "bookmarks": 8,
+    "code_blocks": 12,
+    "figures": 0,
+    "headings": 8,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "ALOCKREQ": {
+   "pdf_sha256": "dffc01e81a7bf3a832baf1223d96cf207ca7689d3ff942a447ca3cd5148525d0",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 2,
+    "figures": 0,
+    "headings": 5,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "ALOCKTAB": {
+   "pdf_sha256": "8fd2d8d663dca95de685aed4142df98ad609d61e389347544fe7c3e81bc5e3da",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 1,
+    "figures": 0,
+    "headings": 5,
+    "tables": 3,
+    "warnings": 0
+   }
+  },
+  "AMIG": {
+   "pdf_sha256": "c1daa6562991c714157c18135949cf6803c2c5abb94a549885df3d68bcf261b8",
+   "stats": {
+    "bookmarks": 19,
+    "code_blocks": 6,
+    "figures": 0,
+    "headings": 19,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "AMIIS": {
+   "pdf_sha256": "0606b5b96b7542d4856b5ba11916b526c42bba4f8aa75541ea57aed94f236056",
+   "stats": {
+    "bookmarks": 6,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 6,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AOTEL": {
+   "pdf_sha256": "5ffa23ff9c1a879c4996b5356508b1270c2d2bc2b294589730f267b4e8806d00",
+   "stats": {
+    "bookmarks": 9,
+    "code_blocks": 36,
+    "figures": 0,
+    "headings": 9,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "APACHE": {
+   "pdf_sha256": "0aa30dc1aacf5d29515bf2974fd474982395487765e9c4229025332c3e1fc5f2",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 6,
+    "figures": 0,
+    "headings": 5,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "APMML": {
+   "pdf_sha256": "990affe65d097881f7f87913d0e115baf883aab8668fcaae486ffcae035e863c",
+   "stats": {
+    "bookmarks": 17,
+    "code_blocks": 8,
+    "figures": 5,
+    "headings": 17,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "APOPULATE": {
+   "pdf_sha256": "e770133a1e1ad9715cb220ad398bba383cb3b23e76b6c398277173c2fdb883c2",
+   "stats": {
+    "bookmarks": 18,
+    "code_blocks": 29,
+    "figures": 0,
+    "headings": 18,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "APOWER": {
+   "pdf_sha256": "30faa4d508401f2c98595c1cb4a03d53ac3cf33ba3db050ec1106d3363e41cac",
+   "stats": {
+    "bookmarks": 12,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 12,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "APVAL": {
+   "pdf_sha256": "5b420cde3b7908ad57e57d81c1944cbe1d31efaddcfeca9920c5434d5cf6efa2",
+   "stats": {
+    "bookmarks": 4,
+    "code_blocks": 12,
+    "figures": 1,
+    "headings": 4,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "APYPROD": {
+   "pdf_sha256": "dc67eec6ac3a3cbd9a9159c2704f96a806a92906c885ed0d750e95fb5fa5afc6",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 1,
+    "figures": 0,
+    "headings": 5,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ARES": {
+   "pdf_sha256": "0f1bb7074437fcdb40d3e3666462987b0f08b6ac144463af809ecd4f1ee039c0",
+   "stats": {
+    "bookmarks": 22,
+    "code_blocks": 14,
+    "figures": 0,
+    "headings": 22,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "ARGATEWAY": {
+   "pdf_sha256": "f4fe0181401a64e933a9105d4a885d93f5d3b30d76a2186c23df89c725ed5cb4",
+   "stats": {
+    "bookmarks": 2,
+    "code_blocks": 4,
+    "figures": 1,
+    "headings": 2,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AROU": {
+   "pdf_sha256": "7febade80353464e20aa4dc6d304e38c57d7ee4cd4b316c0b14a615ae603af59",
+   "stats": {
+    "bookmarks": 8,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 8,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ASAMPLES": {
+   "pdf_sha256": "f57dde982d049ad1d7d7cced5e3200da33d88dc11f7018e90a1ae43c341fca7b",
+   "stats": {
+    "bookmarks": 6,
+    "code_blocks": 4,
+    "figures": 0,
+    "headings": 6,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ASC": {
+   "pdf_sha256": "8de68ef32bd3fd28a36a7adcbd30826a8a84a08b6ffa1e90a55916c60971e405",
+   "stats": {
+    "bookmarks": 8,
+    "code_blocks": 3,
+    "figures": 0,
+    "headings": 8,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ASCWL": {
+   "pdf_sha256": "9fdb1f663af3c09669bcd4e790f202bc09041f812355b2b21ae04682125c4906",
+   "stats": {
+    "bookmarks": 2,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 2,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ASECURING": {
+   "pdf_sha256": "2e504d31c85a2069dfb6e2d1effedd581b3df95d71ddfd70ad1d4f5083939b9a",
+   "stats": {
+    "bookmarks": 0,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 0,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ASECURITYAPI": {
+   "pdf_sha256": "2ed7dfa411662252a804d9dfa839d42e11aa85f10a91746285cb8cd3ab019dfd",
+   "stats": {
+    "bookmarks": 8,
+    "code_blocks": 23,
+    "figures": 0,
+    "headings": 8,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ASECURITYDB": {
+   "pdf_sha256": "dd768aef988feea7053c7c3feb251b703617dfa6aeb6c63f0d97a7908f3ba888",
+   "stats": {
+    "bookmarks": 7,
+    "code_blocks": 6,
+    "figures": 0,
+    "headings": 7,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "ASEMAPHORE": {
+   "pdf_sha256": "b9f9e058dd13b4f20cd66a90c4b789ab638eb1b54d50c9f5b2a4ed64cfef420b",
+   "stats": {
+    "bookmarks": 14,
+    "code_blocks": 24,
+    "figures": 0,
+    "headings": 14,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ASQG_PROG": {
+   "pdf_sha256": "54279b98bf35a8be713a1c8758964210113de8db0efbbe8a64634e843b6f10ff",
+   "stats": {
+    "bookmarks": 7,
+    "code_blocks": 19,
+    "figures": 0,
+    "headings": 7,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "ATLS": {
+   "pdf_sha256": "b78ef941ad5dc7583c84d5f75147c2bfe700fb4558dbc16398370ff694bdbe11",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 5,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "AVMEM": {
+   "pdf_sha256": "f56104915265ba63c42740601cc4c59a123b7a427d3b72b4268db59b5b70e93a",
+   "stats": {
+    "bookmarks": 7,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 7,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AWEBSOCKETS": {
+   "pdf_sha256": "a9188268e08065f3467d8f8e32f1874ecc49784fb8b2a4ba6d58908bfa9f9c40",
+   "stats": {
+    "bookmarks": 12,
+    "code_blocks": 16,
+    "figures": 0,
+    "headings": 12,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AWRC": {
+   "pdf_sha256": "b78d5305d3daf094141a2bee0a108dca76e6c7ac6f7fb193795ec2be50985f9b",
+   "stats": {
+    "bookmarks": 0,
+    "code_blocks": 5,
+    "figures": 1,
+    "headings": 0,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "AWSGI": {
+   "pdf_sha256": "2f8874cdd9e8c5113991915489667d8ad29d36919e81e64d1875b8c00c4a0766",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 5,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BAIHUB": {
+   "pdf_sha256": "f0b9984bec8ea1d566e68b17a5e5909736f27b86545934547b7401ca7f3efb02",
+   "stats": {
+    "bookmarks": 87,
+    "code_blocks": 247,
+    "figures": 0,
+    "headings": 87,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "BEXTSERV": {
+   "pdf_sha256": "98e7853743d77eba36af01e9987e731eb63cb8243ae48b454ebc72296a2ae9b3",
+   "stats": {
+    "bookmarks": 32,
+    "code_blocks": 102,
+    "figures": 12,
+    "headings": 32,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BGCL": {
+   "pdf_sha256": "49bb579ae2fae1264f4b995f342a39476c87138776a1bdd93357f44aeec34be0",
+   "stats": {
+    "bookmarks": 37,
+    "code_blocks": 56,
+    "figures": 0,
+    "headings": 37,
+    "tables": 6,
+    "warnings": 0
+   }
+  },
+  "BJAVA": {
+   "pdf_sha256": "6c7720fd9afb50ce4716d14a2bf95178fb100dae9af9a538dde37bd9d7de94c2",
+   "stats": {
+    "bookmarks": 37,
+    "code_blocks": 104,
+    "figures": 0,
+    "headings": 37,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BJAVNAT": {
+   "pdf_sha256": "f344046d89dd907f1ff0a169630cff84fa05a5eb5a7172f90af3f42d6e25b4c8",
+   "stats": {
+    "bookmarks": 36,
+    "code_blocks": 132,
+    "figures": 1,
+    "headings": 36,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BJAVPER": {
+   "pdf_sha256": "8ddca1928e0e2516feebad6ad70daa3078457486a247ba97ac33630100066d35",
+   "stats": {
+    "bookmarks": 27,
+    "code_blocks": 100,
+    "figures": 1,
+    "headings": 27,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BJAVXEP": {
+   "pdf_sha256": "16e2b9acd30a9b01fd958c476a7684b296dba997855341d11449ee15e03cb090",
+   "stats": {
+    "bookmarks": 33,
+    "code_blocks": 75,
+    "figures": 0,
+    "headings": 33,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BJSNAT": {
+   "pdf_sha256": "66980ddd2d5b137dbe0800c2fcc5230974272c91dbc20ecc337f35bfcb176b04",
+   "stats": {
+    "bookmarks": 38,
+    "code_blocks": 110,
+    "figures": 1,
+    "headings": 38,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BNET": {
+   "pdf_sha256": "4e9d8dbe757f757eb8105b00fff72576a352c56aa485b492e5a9bf872ce4aed2",
+   "stats": {
+    "bookmarks": 22,
+    "code_blocks": 34,
+    "figures": 0,
+    "headings": 22,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BNETNAT": {
+   "pdf_sha256": "6c45765fe5da181a06c6246be5e5f6df243324051ffb08cad63d7baef5743887",
+   "stats": {
+    "bookmarks": 38,
+    "code_blocks": 134,
+    "figures": 1,
+    "headings": 38,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BNETODBC": {
+   "pdf_sha256": "35e87fbaf71f093a62e6a7b24d94e348991f67faa6f6dac890c29d98cec2ec49",
+   "stats": {
+    "bookmarks": 38,
+    "code_blocks": 39,
+    "figures": 1,
+    "headings": 38,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BNETXEP": {
+   "pdf_sha256": "435274356c1292645e07aab65da668b70b608ac522188ebaa8d7a1419397ba29",
+   "stats": {
+    "bookmarks": 31,
+    "code_blocks": 63,
+    "figures": 0,
+    "headings": 31,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BPYDBAPI": {
+   "pdf_sha256": "81575d18910c23a1526b83a6cc79e0385376685a7e3534d405686c22bcc1a0e1",
+   "stats": {
+    "bookmarks": 12,
+    "code_blocks": 34,
+    "figures": 0,
+    "headings": 12,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BPYNAT": {
+   "pdf_sha256": "5ce223e17d48b9cda66bfc26fddb2b477f39326ffe29b5bf60d1254ac919f35e",
+   "stats": {
+    "bookmarks": 45,
+    "code_blocks": 117,
+    "figures": 1,
+    "headings": 45,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BSQG": {
+   "pdf_sha256": "ea120326b0bd138f5c051a975da555d3a6bd110169f3b9e11b92dc2a43809628",
+   "stats": {
+    "bookmarks": 21,
+    "code_blocks": 4,
+    "figures": 0,
+    "headings": 21,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "BTPI": {
+   "pdf_sha256": "a9b8e219ab52551f0fe27dac2ea9b68176206543864efd88b059d5ee9859e6f6",
+   "stats": {
+    "bookmarks": 34,
+    "code_blocks": 99,
+    "figures": 1,
+    "headings": 34,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "BXCI": {
+   "pdf_sha256": "1372d7ec06012cb9fb09af285e2201e3ff2b9b1380ef7a7aaeae7ab03a2ffbf9",
+   "stats": {
+    "bookmarks": 186,
+    "code_blocks": 186,
+    "figures": 0,
+    "headings": 186,
+    "tables": 249,
+    "warnings": 0
+   }
+  },
+  "BXDBC": {
+   "pdf_sha256": "7102dd76bd985e761cb816441552538e3610760e420df96c507dab853beb9910",
+   "stats": {
+    "bookmarks": 11,
+    "code_blocks": 42,
+    "figures": 0,
+    "headings": 11,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "D2ANLY": {
+   "pdf_sha256": "250666f366b205492871d13a1889be6670a3e3146ca5c2946cfb9e5f1a03f0b7",
+   "stats": {
+    "bookmarks": 131,
+    "code_blocks": 18,
+    "figures": 126,
+    "headings": 131,
+    "tables": 14,
+    "warnings": 0
+   }
+  },
+  "D2CLIENT": {
+   "pdf_sha256": "8a3c253ca3a1373a5e51261d1f7de40a1c8ead8a2a7d146761ce80b5bea1bc28",
+   "stats": {
+    "bookmarks": 63,
+    "code_blocks": 124,
+    "figures": 0,
+    "headings": 63,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "D2DASH": {
+   "pdf_sha256": "8eb86fb012c39bc390eef986f175e83b89a55f96f4b4c1d55a6d8f295e8646eb",
+   "stats": {
+    "bookmarks": 145,
+    "code_blocks": 10,
+    "figures": 195,
+    "headings": 145,
+    "tables": 14,
+    "warnings": 0
+   }
+  },
+  "D2DT": {
+   "pdf_sha256": "282eb5001d1ceae91deebff933178575101140f579f6a9a585a26bc57016e1bc",
+   "stats": {
+    "bookmarks": 39,
+    "code_blocks": 51,
+    "figures": 124,
+    "headings": 39,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "D2GMDX": {
+   "pdf_sha256": "3f02b86550247dd0a35f113137accba180f5af85e3fa7355f2bc7d0ed5418c77",
+   "stats": {
+    "bookmarks": 104,
+    "code_blocks": 207,
+    "figures": 5,
+    "headings": 104,
+    "tables": 3,
+    "warnings": 0
+   }
+  },
+  "D2GS": {
+   "pdf_sha256": "e76fea3f28da628395d2ef0bec95d753c77a7bed992a4f9387d7bef204c8a4e4",
+   "stats": {
+    "bookmarks": 35,
+    "code_blocks": 7,
+    "figures": 23,
+    "headings": 35,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "D2IMP": {
+   "pdf_sha256": "b03e38c7f93548e58230c8de35cbbad164177bbe030153f52b640fef8ef37f97",
+   "stats": {
+    "bookmarks": 195,
+    "code_blocks": 226,
+    "figures": 34,
+    "headings": 195,
+    "tables": 30,
+    "warnings": 0
+   }
+  },
+  "D2MODADV": {
+   "pdf_sha256": "8c27ac738c97aeacd78fc1b898de75934cf06c3f5b0e0adfaef65864c881096b",
+   "stats": {
+    "bookmarks": 176,
+    "code_blocks": 141,
+    "figures": 31,
+    "headings": 176,
+    "tables": 23,
+    "warnings": 0
+   }
+  },
+  "D2MODEL": {
+   "pdf_sha256": "b651341c0e2bb26e6b6609bece0b73adc7b0bdab26f16fed7c61239517ae626e",
+   "stats": {
+    "bookmarks": 251,
+    "code_blocks": 133,
+    "figures": 82,
+    "headings": 251,
+    "tables": 45,
+    "warnings": 0
+   }
+  },
+  "D2RMDX": {
+   "pdf_sha256": "2fe1630adb8e3725bb3d828ec06e91ac1c088f7fc757b11f9c932eda8237c784",
+   "stats": {
+    "bookmarks": 120,
+    "code_blocks": 482,
+    "figures": 5,
+    "headings": 120,
+    "tables": 17,
+    "warnings": 0
+   }
+  },
+  "D2USER": {
+   "pdf_sha256": "4cd7b2e8c6b1ac91709a268ab86f892ef7174abcf7f422c61c043ab5de18f4e5",
+   "stats": {
+    "bookmarks": 90,
+    "code_blocks": 1,
+    "figures": 98,
+    "headings": 90,
+    "tables": 5,
+    "warnings": 0
+   }
+  },
+  "EACT": {
+   "pdf_sha256": "3fddcde3f82e5bd781ad3d476e0a7e3925dc8f13a9a405b5cbe9df9417e05cfa",
+   "stats": {
+    "bookmarks": 24,
+    "code_blocks": 2,
+    "figures": 1,
+    "headings": 24,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "EAST": {
+   "pdf_sha256": "86b159e2e3bd202b2600ae914b5e36ec2cfa2770d7b666e6a4d1bd4add7843d1",
+   "stats": {
+    "bookmarks": 25,
+    "code_blocks": 3,
+    "figures": 1,
+    "headings": 25,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "EBANK": {
+   "pdf_sha256": "0f841624988bce72c8cccc97d381f226dfc3b97a68040a4930795084d9880a69",
+   "stats": {
+    "bookmarks": 22,
+    "code_blocks": 8,
+    "figures": 0,
+    "headings": 22,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "EBPL": {
+   "pdf_sha256": "f046f357703727fa1950c9fe480b7675a99ee50770a81b0740ec234037bc8e1f",
+   "stats": {
+    "bookmarks": 145,
+    "code_blocks": 125,
+    "figures": 36,
+    "headings": 145,
+    "tables": 10,
+    "warnings": 0
+   }
+  },
+  "EBPLOLD": {
+   "pdf_sha256": "18103e213b8e2c66c4341e3d30faac02794aceabdceedbadebee916f03e4e6aa",
+   "stats": {
+    "bookmarks": 27,
+    "code_blocks": 1,
+    "figures": 5,
+    "headings": 27,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "EBPLR": {
+   "pdf_sha256": "f5ae4310ee81ff2e50b6d7530125676bce9d988c57431d33fd1a4cf890b730bb",
+   "stats": {
+    "bookmarks": 64,
+    "code_blocks": 131,
+    "figures": 1,
+    "headings": 64,
+    "tables": 34,
+    "warnings": 0
+   }
+  },
+  "EBUS": {
+   "pdf_sha256": "70a7acbbf2482b6dbd6125f30e75f92b4630ff8027ba8816fd7a6a66be9432b8",
+   "stats": {
+    "bookmarks": 37,
+    "code_blocks": 33,
+    "figures": 8,
+    "headings": 37,
+    "tables": 8,
+    "warnings": 0
+   }
+  },
+  "ECLOUD": {
+   "pdf_sha256": "a88b378a3787a09dd81eaa63dadec21bddd36a5a9cdc3e5bab566cd6deba01f8",
+   "stats": {
+    "bookmarks": 30,
+    "code_blocks": 31,
+    "figures": 0,
+    "headings": 30,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "ECONFIG": {
+   "pdf_sha256": "b4e155a3b1ba634fffdc21938486f5286f0237f61a93ccc19542f01ff02c619f",
+   "stats": {
+    "bookmarks": 83,
+    "code_blocks": 17,
+    "figures": 4,
+    "headings": 83,
+    "tables": 10,
+    "warnings": 0
+   }
+  },
+  "ECONFIGOLD": {
+   "pdf_sha256": "93c744c0626807ee514ae15c74dd6f3d392a2c0cb4dcea69f5ced8d111af9acb",
+   "stats": {
+    "bookmarks": 43,
+    "code_blocks": 2,
+    "figures": 11,
+    "headings": 43,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "EDICOM": {
+   "pdf_sha256": "69f9d6afe651c9633db0630d9ac66edb49da5b9fb5cc0e2e1868bd574b14200e",
+   "stats": {
+    "bookmarks": 26,
+    "code_blocks": 10,
+    "figures": 1,
+    "headings": 26,
+    "tables": 3,
+    "warnings": 0
+   }
+  },
+  "EDTL": {
+   "pdf_sha256": "4af840b2d928b99f232477ce3dd1047578826a91ed57fe4478662eefd2934abd",
+   "stats": {
+    "bookmarks": 99,
+    "code_blocks": 44,
+    "figures": 5,
+    "headings": 99,
+    "tables": 26,
+    "warnings": 0
+   }
+  },
+  "EDTLOLD": {
+   "pdf_sha256": "a49caa4d8d79b1feeec0a84c7b34e0fb1cc24261f2a77ce85d3ce366267bcfda",
+   "stats": {
+    "bookmarks": 56,
+    "code_blocks": 22,
+    "figures": 19,
+    "headings": 56,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "EEDI": {
+   "pdf_sha256": "50cf23e3c85e36523a018656cf3e73974b1dfa0572871f481eb870d58980c2e9",
+   "stats": {
+    "bookmarks": 71,
+    "code_blocks": 42,
+    "figures": 3,
+    "headings": 71,
+    "tables": 14,
+    "warnings": 0
+   }
+  },
+  "EEMA": {
+   "pdf_sha256": "b064c8ccb0910f918e9b353b0b458ebc9eeea416fbafbfc4203245ba3c7829e4",
+   "stats": {
+    "bookmarks": 21,
+    "code_blocks": 14,
+    "figures": 0,
+    "headings": 21,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "EESB": {
+   "pdf_sha256": "2a04f5841a66d404a78887c70155af562e2a45ec64a30de8cfa7475ebe56919d",
+   "stats": {
+    "bookmarks": 51,
+    "code_blocks": 3,
+    "figures": 5,
+    "headings": 51,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "EFIL": {
+   "pdf_sha256": "09d62c38d262af2ab6df7a3ab1977996757b6b0fcd97a224a003cddd2f39acb0",
+   "stats": {
+    "bookmarks": 25,
+    "code_blocks": 28,
+    "figures": 0,
+    "headings": 25,
+    "tables": 3,
+    "warnings": 0
+   }
+  },
+  "EFTP": {
+   "pdf_sha256": "80aa79d2c7847df98e3ed52faf1448cd1bf4a46ec59d7292abedbc9cbb555332",
+   "stats": {
+    "bookmarks": 19,
+    "code_blocks": 21,
+    "figures": 0,
+    "headings": 19,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "EGBP": {
+   "pdf_sha256": "cfe09ed825494c370aa9f584c050a4c908a8f031ed0f89b72bc914f9fe0add45",
+   "stats": {
+    "bookmarks": 31,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 31,
+    "tables": 7,
+    "warnings": 0
+   }
+  },
+  "EGDV": {
+   "pdf_sha256": "4025fbab801c5a1b508bcd5745e683ef52dbd7f4cec45c646bbcd15a113d0f87",
+   "stats": {
+    "bookmarks": 172,
+    "code_blocks": 128,
+    "figures": 12,
+    "headings": 172,
+    "tables": 6,
+    "warnings": 0
+   }
+  },
+  "EGIN": {
+   "pdf_sha256": "2bff0913f855e1ff6d33e91458897bbd3fd7b9f923212d877edd777393f73f3c",
+   "stats": {
+    "bookmarks": 31,
+    "code_blocks": 0,
+    "figures": 6,
+    "headings": 31,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "EGMG": {
+   "pdf_sha256": "588a64cfb2c2791d65f79d7e0cb734cd4cc1bd5f18d2cfbdc0444db70634960d",
+   "stats": {
+    "bookmarks": 76,
+    "code_blocks": 10,
+    "figures": 6,
+    "headings": 76,
+    "tables": 15,
+    "warnings": 0
+   }
+  },
+  "EGWF": {
+   "pdf_sha256": "ca845ff761ac4f4035eb6c3f407a3d84c0ece7e556e4afa8f100581c3dac1f9a",
+   "stats": {
+    "bookmarks": 40,
+    "code_blocks": 18,
+    "figures": 7,
+    "headings": 40,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "EHL72": {
+   "pdf_sha256": "342c1eea0bd01e982a9042b7978a25970ae84885db3bf93e2b3a5fdb43b0696f",
+   "stats": {
+    "bookmarks": 67,
+    "code_blocks": 25,
+    "figures": 16,
+    "headings": 67,
+    "tables": 18,
+    "warnings": 0
+   }
+  },
+  "EHL7T": {
+   "pdf_sha256": "3363274d2000e4bbd24a06b3e73f21978c7b023e361897b95f8339b0a5958fc9",
+   "stats": {
+    "bookmarks": 34,
+    "code_blocks": 44,
+    "figures": 1,
+    "headings": 34,
+    "tables": 9,
+    "warnings": 0
+   }
+  },
+  "EHLAKE": {
+   "pdf_sha256": "e774430a5e390cd4e9a745281bc77167e5f78bab8da2476c16cf899403d84ad3",
+   "stats": {
+    "bookmarks": 21,
+    "code_blocks": 10,
+    "figures": 0,
+    "headings": 21,
+    "tables": 3,
+    "warnings": 0
+   }
+  },
+  "EHTTP": {
+   "pdf_sha256": "91b715e7118cc5c2a0fa0282e027d329c10fb1f7aa523f85f7cfece3cd2fb105",
+   "stats": {
+    "bookmarks": 45,
+    "code_blocks": 43,
+    "figures": 1,
+    "headings": 45,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "EITK": {
+   "pdf_sha256": "cea86ed30086996debcf32e5e7390dc33ed499f0ac8e3f951b6ec409a583161f",
+   "stats": {
+    "bookmarks": 17,
+    "code_blocks": 0,
+    "figures": 7,
+    "headings": 17,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "EJMS": {
+   "pdf_sha256": "533836243336330ecfbf2fda3527e4bf899ac3b45d38a2e277ebd2897b21fecd",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 5,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "EMESSAGE": {
+   "pdf_sha256": "07f809557832e69222f4a9a2263f8d0b4c12a0c07f3e000ac0f4f6285730e7e7",
+   "stats": {
+    "bookmarks": 47,
+    "code_blocks": 26,
+    "figures": 0,
+    "headings": 47,
+    "tables": 6,
+    "warnings": 0
+   }
+  },
+  "EMONITOR": {
+   "pdf_sha256": "491b7db343a683d4a4820d9b27c431cd88769cc419ce51d71d1c97f70a456c63",
+   "stats": {
+    "bookmarks": 141,
+    "code_blocks": 15,
+    "figures": 21,
+    "headings": 141,
+    "tables": 5,
+    "warnings": 0
+   }
+  },
+  "EMQS": {
+   "pdf_sha256": "3acb400120c8a2b33937a43a6f503cbd13c104f22a7bd39f2202814e0e856052",
+   "stats": {
+    "bookmarks": 27,
+    "code_blocks": 21,
+    "figures": 0,
+    "headings": 27,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "EMQTT": {
+   "pdf_sha256": "eed2666a03f63bd8fc888f817dc5b8fcbbd940325934dce24b3f5ae244c77710",
+   "stats": {
+    "bookmarks": 27,
+    "code_blocks": 2,
+    "figures": 0,
+    "headings": 27,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "EMULT": {
+   "pdf_sha256": "db1e5f82c9deaed077499c93d49a236c8c9df214fa016fc7481ea35971230c86",
+   "stats": {
+    "bookmarks": 41,
+    "code_blocks": 2,
+    "figures": 3,
+    "headings": 41,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "EPEX": {
+   "pdf_sha256": "67849f6313c3e7ceca3b21627d357e79f894dc59861ce6add7f026dc266bac60",
+   "stats": {
+    "bookmarks": 83,
+    "code_blocks": 25,
+    "figures": 0,
+    "headings": 83,
+    "tables": 9,
+    "warnings": 0
+   }
+  },
+  "EPREP": {
+   "pdf_sha256": "1a2f40e62bf2c8525d37f3bed9313f6464a799100eb1903f84f368f6a02ce4f8",
+   "stats": {
+    "bookmarks": 9,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 9,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "EPUSH": {
+   "pdf_sha256": "bee3da1d1bbdef14adb6268bd49d3e90db7046068a2b6cef20e0e1f14753b0e1",
+   "stats": {
+    "bookmarks": 16,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 16,
+    "tables": 8,
+    "warnings": 0
+   }
+  },
+  "ERECMAP": {
+   "pdf_sha256": "5ceee0e58e5b3d9eb100ce522e0bbbabbfa329e8c093ce3cd340c9159b05e044",
+   "stats": {
+    "bookmarks": 29,
+    "code_blocks": 3,
+    "figures": 2,
+    "headings": 29,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "EREST": {
+   "pdf_sha256": "5e71e75c15a7643cad8ffd358a302ed6d6a45c4f1356f4dba33a74e8c60e423d",
+   "stats": {
+    "bookmarks": 5,
+    "code_blocks": 6,
+    "figures": 1,
+    "headings": 5,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ESAP": {
+   "pdf_sha256": "1b670182bc60868ebed908a3ec0c0604325e5fbb38a9b103781fb15c1a40c066",
+   "stats": {
+    "bookmarks": 10,
+    "code_blocks": 3,
+    "figures": 0,
+    "headings": 10,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ESOAP": {
+   "pdf_sha256": "2b1f4b7e923c4b96bd4acfe472d99aa5c718be1ede941eedf4adcef5642e8761",
+   "stats": {
+    "bookmarks": 46,
+    "code_blocks": 36,
+    "figures": 1,
+    "headings": 46,
+    "tables": 7,
+    "warnings": 0
+   }
+  },
+  "ESQL": {
+   "pdf_sha256": "4637a500d157ac186a824bc46c6e30d21d5c353e5e6fa5bc889833bc492d57a2",
+   "stats": {
+    "bookmarks": 78,
+    "code_blocks": 91,
+    "figures": 0,
+    "headings": 78,
+    "tables": 7,
+    "warnings": 0
+   }
+  },
+  "ETCP": {
+   "pdf_sha256": "df5119b9cd746c3ebc8b99629593bd3b2dd219b46cdd4c1e0bc69553ad4fc780",
+   "stats": {
+    "bookmarks": 29,
+    "code_blocks": 22,
+    "figures": 0,
+    "headings": 29,
+    "tables": 3,
+    "warnings": 0
+   }
+  },
+  "EVIEWMSGOLD": {
+   "pdf_sha256": "89ffe75351e0e41c88706402177ca24df6b115af8c6a297480097a9784608ea7",
+   "stats": {
+    "bookmarks": 33,
+    "code_blocks": 9,
+    "figures": 6,
+    "headings": 33,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "EX12": {
+   "pdf_sha256": "4e9449cec662ab2237aaf56dc0391fd252ba956297e0cca5e4c3abd53d0614ec",
+   "stats": {
+    "bookmarks": 56,
+    "code_blocks": 4,
+    "figures": 12,
+    "headings": 56,
+    "tables": 9,
+    "warnings": 0
+   }
+  },
+  "EXML": {
+   "pdf_sha256": "0ab33bd4c89f32aa624b5a21eea3a4838bdb9e789fc72b8c93f03326b3efb090",
+   "stats": {
+    "bookmarks": 81,
+    "code_blocks": 43,
+    "figures": 12,
+    "headings": 81,
+    "tables": 32,
+    "warnings": 0
+   }
+  },
+  "GAPPS": {
+   "pdf_sha256": "0b36afad4991cd090385cc8f83d8b669b3ca703b4fe132b1fd1d3236b92192fe",
+   "stats": {
+    "bookmarks": 70,
+    "code_blocks": 55,
+    "figures": 7,
+    "headings": 70,
+    "tables": 6,
+    "warnings": 0
+   }
+  },
+  "GAUTOML": {
+   "pdf_sha256": "815944735b49aef47c712efc9058dacb09537df8b0fa65fbe24513c2e5d73e82",
+   "stats": {
+    "bookmarks": 14,
+    "code_blocks": 0,
+    "figures": 2,
+    "headings": 14,
+    "tables": 12,
+    "warnings": 0
+   }
+  },
+  "GCDI": {
+   "pdf_sha256": "33d120b4f9b60293fc0fd38f763e6a30c874de505d31ff546bd63b3675f25c0c",
+   "stats": {
+    "bookmarks": 147,
+    "code_blocks": 185,
+    "figures": 0,
+    "headings": 147,
+    "tables": 31,
+    "warnings": 0
+   }
+  },
+  "GCGI": {
+   "pdf_sha256": "70705d0c858557f5f42d61f1cc9fa4d50f0f0f119977c22d4ec0b2fbbfa70658",
+   "stats": {
+    "bookmarks": 249,
+    "code_blocks": 194,
+    "figures": 0,
+    "headings": 249,
+    "tables": 30,
+    "warnings": 0
+   }
+  },
+  "GCI": {
+   "pdf_sha256": "21d69081063d521716d41d03a752a5a325ccddb37ffd2423d73f24607c688be1",
+   "stats": {
+    "bookmarks": 52,
+    "code_blocks": 23,
+    "figures": 0,
+    "headings": 52,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "GCLI": {
+   "pdf_sha256": "49b284cf38206d65008076d1e1743371da7f71be2abea2cf03d1ae9833bc31b0",
+   "stats": {
+    "bookmarks": 28,
+    "code_blocks": 24,
+    "figures": 0,
+    "headings": 28,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "GCM": {
+   "pdf_sha256": "ad2996c87cf945c53991cf9c4ffa4246ee5b18c574bb078431794e98d01b75e8",
+   "stats": {
+    "bookmarks": 204,
+    "code_blocks": 208,
+    "figures": 0,
+    "headings": 204,
+    "tables": 85,
+    "warnings": 0
+   }
+  },
+  "GCMF": {
+   "pdf_sha256": "64d9cd9043b6a19241eeb3dcf34d0a6600ce026e70844f0e4fb646b0ea9672fa",
+   "stats": {
+    "bookmarks": 42,
+    "code_blocks": 55,
+    "figures": 19,
+    "headings": 42,
+    "tables": 6,
+    "warnings": 0
+   }
+  },
+  "GCOS": {
+   "pdf_sha256": "6c2b2c946b2c39c54316ad3fefb8ed53135dd400f6cf86c39e72adf7836088a2",
+   "stats": {
+    "bookmarks": 300,
+    "code_blocks": 417,
+    "figures": 0,
+    "headings": 300,
+    "tables": 29,
+    "warnings": 0
+   }
+  },
+  "GCSP": {
+   "pdf_sha256": "8999205b71be92f5b4da07168130a20486f344913c203a8393c1f77eb45c77ab",
+   "stats": {
+    "bookmarks": 78,
+    "code_blocks": 59,
+    "figures": 0,
+    "headings": 78,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "GDOCDB": {
+   "pdf_sha256": "4d6bb3486ac4361f3fb35948ecc6b359e230d89469e93a544ff3c8539e156f36",
+   "stats": {
+    "bookmarks": 27,
+    "code_blocks": 66,
+    "figures": 0,
+    "headings": 27,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "GEPYTHON": {
+   "pdf_sha256": "c52c54d64f07964534738e1f2b62650c6b92b6bea10b34c48823fbca58de715b",
+   "stats": {
+    "bookmarks": 73,
+    "code_blocks": 224,
+    "figures": 8,
+    "headings": 73,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "GFILE": {
+   "pdf_sha256": "62b06b2ecd667be499aa9661a2aa02b78d4755169ed6535d84f4bbe49c8e8862",
+   "stats": {
+    "bookmarks": 41,
+    "code_blocks": 80,
+    "figures": 0,
+    "headings": 41,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GGBL": {
+   "pdf_sha256": "e82de4730664e63b974689dbb3edc32e4fa78b3e978f0969b8e6b15f7c2d4e97",
+   "stats": {
+    "bookmarks": 44,
+    "code_blocks": 31,
+    "figures": 0,
+    "headings": 44,
+    "tables": 3,
+    "warnings": 0
+   }
+  },
+  "GHA": {
+   "pdf_sha256": "f426bac618b05b62a93ea7c763c07258e7f7d57b32a0e6c566bcfa5896d0b905",
+   "stats": {
+    "bookmarks": 149,
+    "code_blocks": 32,
+    "figures": 31,
+    "headings": 149,
+    "tables": 8,
+    "warnings": 0
+   }
+  },
+  "GICM": {
+   "pdf_sha256": "384ef1743a703472a5e2dc599f8cccee76fee35d1088a72ada8ea2bcc50fb720",
+   "stats": {
+    "bookmarks": 143,
+    "code_blocks": 190,
+    "figures": 75,
+    "headings": 143,
+    "tables": 26,
+    "warnings": 0
+   }
+  },
+  "GIEMISC": {
+   "pdf_sha256": "a65cb9a13a5e9b70ea42dec1632f88ac66767b7d51b2da8777e3ea470ca5e505",
+   "stats": {
+    "bookmarks": 31,
+    "code_blocks": 51,
+    "figures": 0,
+    "headings": 31,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "GIEUNIX": {
+   "pdf_sha256": "6c814593b7f3b6bc474fdaa365cca1b629de230c299e42cc1b6a77421a615e73",
+   "stats": {
+    "bookmarks": 36,
+    "code_blocks": 27,
+    "figures": 0,
+    "headings": 36,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "GIEWIN": {
+   "pdf_sha256": "c39131fd6955e4c0e0971defb7c636269692dcdfe8f44c2d879ed10650cf4966",
+   "stats": {
+    "bookmarks": 7,
+    "code_blocks": 5,
+    "figures": 0,
+    "headings": 7,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GIKNOW": {
+   "pdf_sha256": "25305ebd12efd78ce1aae0193dd5081370ad7c3229d34e285b82a7df24c943c7",
+   "stats": {
+    "bookmarks": 281,
+    "code_blocks": 137,
+    "figures": 9,
+    "headings": 281,
+    "tables": 8,
+    "warnings": 0
+   }
+  },
+  "GIML": {
+   "pdf_sha256": "2ff1fd63d736f4717603072ec144bd151c6bc733b2692c700b421502400016d3",
+   "stats": {
+    "bookmarks": 56,
+    "code_blocks": 258,
+    "figures": 1,
+    "headings": 56,
+    "tables": 7,
+    "warnings": 0
+   }
+  },
+  "GIOD": {
+   "pdf_sha256": "5e0073fd124d8142c0e0ab197cac3ce72acb1f5b346d5bda0a4962c2887ee073",
+   "stats": {
+    "bookmarks": 227,
+    "code_blocks": 168,
+    "figures": 3,
+    "headings": 227,
+    "tables": 44,
+    "warnings": 0
+   }
+  },
+  "GISQ": {
+   "pdf_sha256": "d80deff74d17078b89c5e79269dc1c1f6bb83497839c65b381cc82c57e430b2f",
+   "stats": {
+    "bookmarks": 23,
+    "code_blocks": 4,
+    "figures": 0,
+    "headings": 23,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GIUNIX": {
+   "pdf_sha256": "216c21e5118ea72649d34d3704c8315c7f2d6fda24269f9ae5899a931cf8e3ed",
+   "stats": {
+    "bookmarks": 67,
+    "code_blocks": 15,
+    "figures": 0,
+    "headings": 67,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GIWIN": {
+   "pdf_sha256": "25ef591174407713f38349a3baabac6729a41b4b84a5b14dbe22ea3992e09b43",
+   "stats": {
+    "bookmarks": 63,
+    "code_blocks": 7,
+    "figures": 0,
+    "headings": 63,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GJSON": {
+   "pdf_sha256": "dc3b755c846133804c5574cfd8c6ca2d91abf634ab294cf30262185c87958f9c",
+   "stats": {
+    "bookmarks": 35,
+    "code_blocks": 128,
+    "figures": 0,
+    "headings": 35,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "GMESSAGE": {
+   "pdf_sha256": "7f9ef205e5e4acccb84fa7e14b25173e0ae2fa5bdd1ec49c132d99ddda282955",
+   "stats": {
+    "bookmarks": 44,
+    "code_blocks": 67,
+    "figures": 0,
+    "headings": 44,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GMFT": {
+   "pdf_sha256": "bd75905d06fc5264eef4fcfdb57cfb995debbda7734f2d9414720f832cbfea89",
+   "stats": {
+    "bookmarks": 32,
+    "code_blocks": 59,
+    "figures": 0,
+    "headings": 32,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "GNET": {
+   "pdf_sha256": "f42ecdf3a2e8a1106abc4213e055ec04d51d75156bf3fff7a8314fa5b832e288",
+   "stats": {
+    "bookmarks": 120,
+    "code_blocks": 103,
+    "figures": 0,
+    "headings": 120,
+    "tables": 7,
+    "warnings": 0
+   }
+  },
+  "GOBJ": {
+   "pdf_sha256": "3eb45cf752037bb3c6b3601a51005df1eb20540425054f281ae925664c787ebe",
+   "stats": {
+    "bookmarks": 442,
+    "code_blocks": 568,
+    "figures": 5,
+    "headings": 442,
+    "tables": 17,
+    "warnings": 0
+   }
+  },
+  "GOPS": {
+   "pdf_sha256": "14f738a92167cfd3ea405217d57f971f961dae79d5212f9c12012520c1d364b7",
+   "stats": {
+    "bookmarks": 84,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 84,
+    "tables": 7,
+    "warnings": 0
+   }
+  },
+  "GORIENT": {
+   "pdf_sha256": "0464408825de3431e3a5d370b322ee04251c571d87c2f63122b0adcd1d7ce875",
+   "stats": {
+    "bookmarks": 130,
+    "code_blocks": 118,
+    "figures": 12,
+    "headings": 130,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "GPYDEV": {
+   "pdf_sha256": "6ab3812d3205a6ed19f3568404242e0dcb76dd8ab99051398967167cc5a66b4c",
+   "stats": {
+    "bookmarks": 100,
+    "code_blocks": 56,
+    "figures": 6,
+    "headings": 100,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "GREST": {
+   "pdf_sha256": "30feee3571509f6d4b356f7a3f465ebb23347586d4c9a0e003999de1ed28052e",
+   "stats": {
+    "bookmarks": 85,
+    "code_blocks": 76,
+    "figures": 1,
+    "headings": 85,
+    "tables": 7,
+    "warnings": 0
+   }
+  },
+  "GSA": {
+   "pdf_sha256": "7b9047826ee8aad7525ee3a2ea648d8e8f6eb98ed8723c73ea454943063463b1",
+   "stats": {
+    "bookmarks": 330,
+    "code_blocks": 116,
+    "figures": 9,
+    "headings": 330,
+    "tables": 38,
+    "warnings": 0
+   }
+  },
+  "GSCALE": {
+   "pdf_sha256": "166428333341803dbdac07d7f949efa657d90f78ee337f0d0a6ec5a28f3aa770",
+   "stats": {
+    "bookmarks": 133,
+    "code_blocks": 54,
+    "figures": 100,
+    "headings": 133,
+    "tables": 11,
+    "warnings": 0
+   }
+  },
+  "GSCF": {
+   "pdf_sha256": "62b8c77c7c2a069e127364111876846ba1c346091907b8ab07e260573a3d5349",
+   "stats": {
+    "bookmarks": 97,
+    "code_blocks": 41,
+    "figures": 0,
+    "headings": 97,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GSOAP": {
+   "pdf_sha256": "2efb3795e94dd2dc1fea5823470b9db667b2a39c5330d04d693e4ce31607c8c2",
+   "stats": {
+    "bookmarks": 168,
+    "code_blocks": 163,
+    "figures": 2,
+    "headings": 168,
+    "tables": 11,
+    "warnings": 0
+   }
+  },
+  "GSOAPCLI": {
+   "pdf_sha256": "3c40b8e5f3e19be392442221e7ed86b01891475947eb8bf6f6408c759f2b8e4d",
+   "stats": {
+    "bookmarks": 28,
+    "code_blocks": 14,
+    "figures": 0,
+    "headings": 28,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GSOAPSEC": {
+   "pdf_sha256": "d127e4f156cf07b793d86d578bc9cc7370b14fd33b4f1cf498e62bea2e9b640a",
+   "stats": {
+    "bookmarks": 141,
+    "code_blocks": 160,
+    "figures": 0,
+    "headings": 141,
+    "tables": 11,
+    "warnings": 0
+   }
+  },
+  "GSOAPSERV": {
+   "pdf_sha256": "9f2ca3ff6097d94fcd99a8c580f5271648faf7ec8e0ecb0fad642bae36ecf07c",
+   "stats": {
+    "bookmarks": 34,
+    "code_blocks": 29,
+    "figures": 0,
+    "headings": 34,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GSOC": {
+   "pdf_sha256": "05d5c46402ff5b598444b040ba8ed141db872bdac1e82b6d50b8a9ed01b1f229",
+   "stats": {
+    "bookmarks": 46,
+    "code_blocks": 15,
+    "figures": 0,
+    "headings": 46,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GSOD": {
+   "pdf_sha256": "04728c87fd69fb8617c1400ab069e357c0b6cbe292cbb49e9ce2d08744968f48",
+   "stats": {
+    "bookmarks": 81,
+    "code_blocks": 103,
+    "figures": 3,
+    "headings": 81,
+    "tables": 11,
+    "warnings": 0
+   }
+  },
+  "GSOE": {
+   "pdf_sha256": "0965c27d496cae330b67bd02a06d366e337e51661fdb85fa1d56f51f90c32e4d",
+   "stats": {
+    "bookmarks": 50,
+    "code_blocks": 14,
+    "figures": 0,
+    "headings": 50,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GSQL": {
+   "pdf_sha256": "13a2034fe2d552fd9ffb55241ff5b4899343bb2a7f793321448fe6a104afaceb",
+   "stats": {
+    "bookmarks": 415,
+    "code_blocks": 426,
+    "figures": 1,
+    "headings": 415,
+    "tables": 27,
+    "warnings": 0
+   }
+  },
+  "GSQLSRCH": {
+   "pdf_sha256": "4d79b2ab43624f2a38aef71d556ddf4de14f1102bc338d07dbdea56692438921",
+   "stats": {
+    "bookmarks": 28,
+    "code_blocks": 22,
+    "figures": 0,
+    "headings": 28,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "GSTRLOC": {
+   "pdf_sha256": "bf9b80b4a392a43c9f585c1ac8f227cac9d5a4a6d8d9b99b9e8c4d0e87bb8d82",
+   "stats": {
+    "bookmarks": 25,
+    "code_blocks": 19,
+    "figures": 0,
+    "headings": 25,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GSTU": {
+   "pdf_sha256": "64e22debb6f433e2f1fc5788dfa00408b0b0a660f2b7f7b44e66cd3de5f707f2",
+   "stats": {
+    "bookmarks": 67,
+    "code_blocks": 50,
+    "figures": 0,
+    "headings": 67,
+    "tables": 10,
+    "warnings": 0
+   }
+  },
+  "GTER": {
+   "pdf_sha256": "f39f28a44ec04724527071bc6089580f36496da52d2c2ac13e7c63d2941f6ee6",
+   "stats": {
+    "bookmarks": 85,
+    "code_blocks": 46,
+    "figures": 1,
+    "headings": 85,
+    "tables": 12,
+    "warnings": 0
+   }
+  },
+  "GTSQ": {
+   "pdf_sha256": "636e45f551438fdacb73caad34464277e3dc4fb2e86fd2d276151f836577bfd0",
+   "stats": {
+    "bookmarks": 229,
+    "code_blocks": 260,
+    "figures": 0,
+    "headings": 229,
+    "tables": 6,
+    "warnings": 0
+   }
+  },
+  "GUIMA": {
+   "pdf_sha256": "70b8dc86a06cba8df851c468207e275590d7026e81115aa02c0ec22c96ddf7a6",
+   "stats": {
+    "bookmarks": 27,
+    "code_blocks": 14,
+    "figures": 0,
+    "headings": 27,
+    "tables": 3,
+    "warnings": 0
+   }
+  },
+  "GUNITTEST": {
+   "pdf_sha256": "6346932df0ab43462d163895ede9643ede53504110d1d5d2875894fd39ebb0ca",
+   "stats": {
+    "bookmarks": 14,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 14,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GUPE": {
+   "pdf_sha256": "4988a4d979337e3466b7789222909baed61265d7ed84ee4148e3241697afcd7c",
+   "stats": {
+    "bookmarks": 15,
+    "code_blocks": 9,
+    "figures": 0,
+    "headings": 15,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GWORK": {
+   "pdf_sha256": "a81c64f2d9ec1da16c59dc724133fc76cff813ea5397ebf602446f14898464c8",
+   "stats": {
+    "bookmarks": 32,
+    "code_blocks": 21,
+    "figures": 0,
+    "headings": 32,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "GXML": {
+   "pdf_sha256": "9162b15195236bdfc25db1febc90061ea903c90127f3a79dfd47bb2d42871427",
+   "stats": {
+    "bookmarks": 205,
+    "code_blocks": 338,
+    "figures": 0,
+    "headings": 205,
+    "tables": 22,
+    "warnings": 0
+   }
+  },
+  "GXMLPROJ": {
+   "pdf_sha256": "6b8cd2dd0ea4eb9128b1bd4219cd993f2435f1ff95eb7b027a26cf46ddb340d9",
+   "stats": {
+    "bookmarks": 103,
+    "code_blocks": 161,
+    "figures": 0,
+    "headings": 103,
+    "tables": 21,
+    "warnings": 0
+   }
+  },
+  "HXCDA": {
+   "pdf_sha256": "ece37e1ed694325433fe9f200f76a59bdfce8fcd47bdaecd1855d4de4bc5807f",
+   "stats": {
+    "bookmarks": 17,
+    "code_blocks": 22,
+    "figures": 2,
+    "headings": 17,
+    "tables": 7,
+    "warnings": 0
+   }
+  },
+  "HXFHIR": {
+   "pdf_sha256": "22381cbe29e02cc5a8c0493ec75f498e54cce54111cb4c5dbfa9cd5fd1122ecc",
+   "stats": {
+    "bookmarks": 42,
+    "code_blocks": 44,
+    "figures": 3,
+    "headings": 42,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "HXFHIRADM": {
+   "pdf_sha256": "44dbbd51261f4288ed1dec59cce06daa31599dc2b999e4d50fd40e9c8b96ddec",
+   "stats": {
+    "bookmarks": 36,
+    "code_blocks": 21,
+    "figures": 0,
+    "headings": 36,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "HXFHIRBulk": {
+   "pdf_sha256": "24bf003090b5934c85bf3d2c2bbd93777bad0a289da99478f96c8c460adce992",
+   "stats": {
+    "bookmarks": 44,
+    "code_blocks": 6,
+    "figures": 13,
+    "headings": 44,
+    "tables": 4,
+    "warnings": 0
+   }
+  },
+  "HXFHIRFSB": {
+   "pdf_sha256": "7e0b1076612b47f042b8ed3f9c9f5be8121ebd083963ba08d568504604d8fcf2",
+   "stats": {
+    "bookmarks": 18,
+    "code_blocks": 0,
+    "figures": 5,
+    "headings": 18,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "HXFHIRINS": {
+   "pdf_sha256": "58cbf926c938151c4d6ca4271ecea44d869819fb4b39b36a7aca0fdaa30bf7fa",
+   "stats": {
+    "bookmarks": 20,
+    "code_blocks": 12,
+    "figures": 1,
+    "headings": 20,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "HXFHIRLegacy": {
+   "pdf_sha256": "33377342166541681640eecd3e168b328ed7d1c47e498224d28ad083aecf25c7",
+   "stats": {
+    "bookmarks": 13,
+    "code_blocks": 2,
+    "figures": 0,
+    "headings": 13,
+    "tables": 5,
+    "warnings": 0
+   }
+  },
+  "HXFHIRMRN": {
+   "pdf_sha256": "64e42bc7c2b6713bfb9f436018fd8f1e56d6ad3eab2c724d8e75a860d005eb40",
+   "stats": {
+    "bookmarks": 7,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 7,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "HXFHIROVW": {
+   "pdf_sha256": "06e91403238811c5d0374bb05b0af7e9ef0058ade39e73dfbbfe5419ec07adeb",
+   "stats": {
+    "bookmarks": 12,
+    "code_blocks": 0,
+    "figures": 1,
+    "headings": 12,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "HXFHIRPROD": {
+   "pdf_sha256": "4bb0c20d0c8deabe2fb6183fecc449c5dfacd83d767fa4ff433d4828e8e04b53",
+   "stats": {
+    "bookmarks": 35,
+    "code_blocks": 28,
+    "figures": 2,
+    "headings": 35,
+    "tables": 2,
+    "warnings": 0
+   }
+  },
+  "HXFHIRSTD": {
+   "pdf_sha256": "c7b918e82578809cc8519f3c566d112e789239120769e64e5e1ca1320848b0c4",
+   "stats": {
+    "bookmarks": 16,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 16,
+    "tables": 8,
+    "warnings": 0
+   }
+  },
+  "HXIHE": {
+   "pdf_sha256": "b37ccdabb3b8a27caf491f16805a39959dfd57271c2059ffda16f25fd5f86f8d",
+   "stats": {
+    "bookmarks": 85,
+    "code_blocks": 13,
+    "figures": 10,
+    "headings": 85,
+    "tables": 18,
+    "warnings": 0
+   }
+  },
+  "HXIHINST": {
+   "pdf_sha256": "c054e57d79071c9c6ac0bf5abe5ba01932833d06229335001508eb0a9b9d5c44",
+   "stats": {
+    "bookmarks": 2,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 2,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "HXIHRN": {
+   "pdf_sha256": "b25ccd3f8c383780588289c333cf340c51611b694bbfa60cd8e85ccc3faadfa8",
+   "stats": {
+    "bookmarks": 229,
+    "code_blocks": 33,
+    "figures": 4,
+    "headings": 229,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "HXREG": {
+   "pdf_sha256": "5fcb06cd75d29441cc2a5ba8cded99e03ad4e5cc441cf0a0c9126f859f616b0e",
+   "stats": {
+    "bookmarks": 31,
+    "code_blocks": 1,
+    "figures": 1,
+    "headings": 31,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "HXSDA": {
+   "pdf_sha256": "4998abeb555b4fd4db0199ad4a81c6d2e44548ba145a7a54b7a93a5fced87b45",
+   "stats": {
+    "bookmarks": 26,
+    "code_blocks": 19,
+    "figures": 0,
+    "headings": 26,
+    "tables": 5,
+    "warnings": 0
+   }
+  },
+  "ISP": {
+   "pdf_sha256": "4291621a6d753407496a09cfb68ea7a181bc0c399a212b497664b59a97cfad42",
+   "stats": {
+    "bookmarks": 33,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 33,
+    "tables": 18,
+    "warnings": 0
+   }
+  },
+  "ITECHREF": {
+   "pdf_sha256": "ebf79375de7283960ee54c0d6aede0e7ab32ddb557aedd36955472055f1467bb",
+   "stats": {
+    "bookmarks": 82,
+    "code_blocks": 0,
+    "figures": 0,
+    "headings": 82,
+    "tables": 1,
+    "warnings": 0
+   }
+  },
+  "RACS": {
+   "pdf_sha256": "89f3eece98d63c04c5e729132a4a7dc86275f85c64f08fb4a34bcb281d8dc15a",
+   "stats": {
+    "bookmarks": 380,
+    "code_blocks": 394,
+    "figures": 0,
+    "headings": 380,
+    "tables": 8,
+    "warnings": 0
+   }
+  },
+  "RCOS": {
+   "pdf_sha256": "af6a16378d9ef3ac0705441a269bfa75b9a46dec8f81736514ccc7cf722a58ba",
+   "stats": {
+    "bookmarks": 392,
+    "code_blocks": 1965,
+    "figures": 3,
+    "headings": 392,
+    "tables": 277,
+    "warnings": 0
+   }
+  },
+  "RERR": {
+   "pdf_sha256": "3cc139d44cd9abb45fb498a33c9f0ee2510d6bfc2a1f3907619eb7cef5299c78",
+   "stats": {
+    "bookmarks": 49,
+    "code_blocks": 2,
+    "figures": 0,
+    "headings": 49,
+    "tables": 5,
+    "warnings": 0
+   }
+  },
+  "RGOT": {
+   "pdf_sha256": "9f5e41bbe743b417d5ac04f2f0946cc36ab79f74f6676cee21cb2abf62a4849c",
+   "stats": {
+    "bookmarks": 25,
+    "code_blocks": 2,
+    "figures": 0,
+    "headings": 25,
+    "tables": 0,
+    "warnings": 0
+   }
+  },
+  "ROARS": {
+   "pdf_sha256": "8c639623fcffe899e4ffca3c33f55ce98b41fbad2eb9d5f0845279cfa84a355d",
+   "stats": {
+    "bookmarks": 45,
+    "code_blocks": 264,
+    "figures": 12,
+    "headings": 45,
+    "tables": 29,
+    "warnings": 0
+   }
+  },
+  "ROBJ": {
+   "pdf_sha256": "268c912a837186165d53539b1321f8e98dfb99c903f4d763731f850351560784",
+   "stats": {
+    "bookmarks": 184,
+    "code_blocks": 279,
+    "figures": 0,
+    "headings": 184,
+    "tables": 3,
+    "warnings": 0
+   }
+  },
+  "RSQL": {
+   "pdf_sha256": "6d7e9f90cd7f8cca2a1f41adcf76dbc8e56617cc37eb6255700d651ffbb66c82",
+   "stats": {
+    "bookmarks": 319,
+    "code_blocks": 2275,
+    "figures": 7,
+    "headings": 319,
+    "tables": 142,
+    "warnings": 0
+   }
+  }
+ },
+ "generated": "2026-12-15T09:33:23+0100",
+ "product": "IRISForHealth",
+ "tool_version": "1.0.0",
+ "version": "2026.3"
+}

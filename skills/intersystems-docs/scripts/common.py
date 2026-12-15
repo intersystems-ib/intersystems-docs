@@ -72,8 +72,16 @@ def looks_like_corpus(path: Path) -> bool:
     return False
 
 
+SKILL_DIR = Path(__file__).resolve().parent.parent
+BUNDLED_ROOT = SKILL_DIR / "docs"
+
+
 def find_root(explicit: str | None = None) -> Path:
-    """$ISC_DOCS_ROOT -> user config -> the skill's own repo -> ~/dev default."""
+    """--root -> $ISC_DOCS_ROOT -> user config -> the skill's own docs/ folder.
+
+    The default is <skill>/docs, next to SKILL.md and scripts/, so an installed
+    plugin keeps the manuals where a user expects to find them.
+    """
     candidates: list[Path] = []
     if explicit:
         candidates.append(Path(explicit).expanduser())
@@ -87,18 +95,15 @@ def find_root(explicit: str | None = None) -> Path:
                 candidates.append(Path(data["root"]).expanduser())
         except (OSError, ValueError):
             pass
-    # scripts/ -> intersystems-docs/ -> skills/ -> <plugin or repo root>
-    here = Path(__file__).resolve()
-    candidates.append(here.parent.parent.parent.parent)
-    candidates.append(Path.home() / "dev" / "InterSystemsDocumentation")
-    candidates.append(Path.cwd())
+    candidates.append(BUNDLED_ROOT)
     for candidate in candidates:
         if looks_like_corpus(candidate):
             return candidate
     raise SystemExit(
-        "No InterSystems documentation corpus found.\n"
-        "Set ISC_DOCS_ROOT, or create ~/.config/isc-docs/config.json with "
-        '{"root": "/path/to/corpus"}.'
+        f"No InterSystems documentation found at {BUNDLED_ROOT}.\n"
+        "Download the latest set with:  isc_docs.py fetch\n"
+        "or point ISC_DOCS_ROOT (or ~/.config/isc-docs/config.json "
+        '{"root": "…"}) at an existing corpus.'
     )
 
 

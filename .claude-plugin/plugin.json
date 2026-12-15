@@ -1,12 +1,12 @@
 {
   "name": "intersystems-docs",
-  "version": "1.1.0",
-  "description": "Convert the InterSystems PDF manuals into indexed Markdown and search them offline. Add any product or version yourself \u2014 put the PDF archive in place, run one build command, and that release is searchable, cross-linked and citable. Includes a BM25 full-text search CLI, conversion QA tooling, and one ready set (IRIS for Health 2026.2) so it works on install. Answers questions on ObjectScript, InterSystems SQL, interoperability and productions, HL7, FHIR, DICOM, security, mirroring and system administration from the manuals themselves instead of docs.intersystems.com, which renders client-side and cannot be fetched.",
+  "version": "1.2.0",
+  "description": "Search the InterSystems manuals offline, and cite them. Ships IRIS for Health 2026.3 (227 books) as indexed Markdown inside the skill, at skills/intersystems-docs/docs/. `isc_docs.py fetch` downloads any other release's PDFs from docs.intersystems.com and converts them in about 40 seconds. Answers questions on ObjectScript, InterSystems SQL, interoperability and productions, HL7, FHIR, DICOM, security, mirroring and system administration from the manuals themselves instead of docs.intersystems.com, which renders client-side and cannot be fetched.",
   "author": {
     "name": "Pierre-Yves Duquesnoy",
     "url": "https://github.com/intersystems-ib"
   },
-  "homepage": "https://github.com/intersystems-ib/InterSystemsDocumentation",
+  "homepage": "https://github.com/intersystems-ib/intersystems-docs",
   "keywords": [
     "intersystems",
     "iris",

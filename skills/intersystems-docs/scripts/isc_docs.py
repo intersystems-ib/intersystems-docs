@@ -8,6 +8,7 @@ isc_docs.py — search and read the InterSystems documentation corpus.
     isc_docs.py list --grep fhir                 which books exist
     isc_docs.py resolve --product IRIS           which corpus answers a request
     isc_docs.py grep "SetlTrn"                   regex sweep over the markdown
+    isc_docs.py fetch [--version 2026.3]         download PDFs, convert, index
     isc_docs.py build                            (re)convert and (re)index
     isc_docs.py doctor                           check the install
 
@@ -510,17 +511,104 @@ def cmd_build(args, root, config):
                         ("--version", args.version)):
         if value:
             argv += [flag, value]
-    if args.force:
-        argv.append("--force")
+    for flag in ("force", "images", "dry_run"):
+        if getattr(args, flag, False):
+            argv.append("--" + flag.replace("_", "-"))
     if args.jobs:
         argv += ["--jobs", str(args.jobs)]
+    if getattr(args, "only", None):
+        argv += ["--only", args.only]
     rc = pdf2md.main(argv)
-    if rc:
+    if rc or getattr(args, "dry_run", False):
         return rc
     res = common.resolve(root, config, args.product, args.version,
                          require_index=False)
     build_index.build(res, config)
     return 0
+
+
+RELEASE = re.compile(rb"Release:\s*Version\s+(\d{4}\.\d+)")
+
+
+def archive_release(archive: Path) -> str | None:
+    """The release named in the PDFs' metadata: 'Release: Version 2026.3'.
+
+    XEP writes it into each PDF's Keywords.  Read it with PyMuPDF when present,
+    else find it in the raw bytes, where XEP leaves the Info dictionary plain.
+    """
+    import zipfile
+    with zipfile.ZipFile(archive) as zf:
+        members = [m for m in zf.namelist() if m.lower().endswith(".pdf")]
+        for member in members[:5]:
+            data = zf.read(member)
+            try:
+                import fitz
+                keywords = fitz.open(stream=data, filetype="pdf") \
+                    .metadata.get("keywords", "")
+                found = RELEASE.search(keywords.encode())
+            except ImportError:
+                found = RELEASE.search(data)
+            if found:
+                return found.group(1).decode()
+    return None
+
+
+def download(url: str, dest: Path) -> None:
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "isc-docs-fetch"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp, \
+                open(dest, "wb") as out:
+            total = int(resp.headers.get("Content-Length") or 0)
+            done = 0
+            while chunk := resp.read(1 << 20):
+                out.write(chunk)
+                done += len(chunk)
+                if total and sys.stderr.isatty():
+                    print(f"\r  {done >> 20} / {total >> 20} MB", end="",
+                          file=sys.stderr)
+        if total and sys.stderr.isatty():
+            print(file=sys.stderr)
+    except urllib.error.HTTPError as exc:
+        dest.unlink(missing_ok=True)
+        raise SystemExit(f"{url}: HTTP {exc.code} — no PDF archive published "
+                         f"for that product and version")
+    except (urllib.error.URLError, OSError) as exc:
+        dest.unlink(missing_ok=True)
+        raise SystemExit(f"{url}: {exc}")
+
+
+def cmd_fetch(args, root, config):
+    """Download a PDF archive from docs.intersystems.com, then build it."""
+    product = common.canonical_product(config, args.product) \
+        or config.get("default_product")
+    spec = config["products"].get(product)
+    if not spec:
+        raise SystemExit(f"unknown product {args.product!r}; add it to "
+                         f"{root / common.CONFIG_NAME}")
+    want = args.version or "latest"
+    slug = "latest" if want == "latest" else common.version_short(want)
+    url = (f"https://docs.intersystems.com/{spec['urlkey']}{slug}"
+           f"/csp/docbook/pdfs.zip")
+    tmp = root / f".fetch-{product}-{slug}.zip"
+    print(f"Downloading {url}", file=sys.stderr)
+    download(url, tmp)
+    version = archive_release(tmp)
+    if not version:
+        tmp.unlink()
+        raise SystemExit(f"{url}: no release number in the PDFs' metadata")
+    if want != "latest" and version != want:
+        print(f"! asked for {want}, the archive is release {version}",
+              file=sys.stderr)
+    target = root / product / version / "PDF" / "pdfs.zip"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp.replace(target)
+    print(f"{product} {version} → {target}", file=sys.stderr)
+    if args.no_build:
+        return 0
+    args.product, args.version = product, version
+    return cmd_build(args, root, config)
 
 
 def cmd_doctor(args, root, config):
@@ -595,6 +683,16 @@ def build_parser() -> argparse.ArgumentParser:
                             "from an older version")
         return shared(p)
 
+    def converter(p):
+        p.add_argument("--force", action="store_true",
+                       help="reconvert even when the PDF is unchanged")
+        p.add_argument("--jobs", type=int, help="worker processes")
+        p.add_argument("--only", help="comma-separated doc ids, e.g. GSQL,RCOS")
+        p.add_argument("--images", action="store_true",
+                       help="extract screenshots into md/assets/<DOCID>/")
+        p.add_argument("--dry-run", action="store_true",
+                       help="convert and report, write nothing")
+
     s = reader(sub.add_parser("search", help="rank sections by relevance"))
     s.add_argument("query")
     s.add_argument("-n", "--limit", type=int, default=8)
@@ -634,9 +732,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_index)
 
     s = shared(sub.add_parser("build", help="convert PDFs and rebuild the index"))
-    s.add_argument("--force", action="store_true")
-    s.add_argument("--jobs", type=int)
+    converter(s)
     s.set_defaults(func=cmd_build)
+
+    s = shared(sub.add_parser(
+        "fetch", help="download a PDF set from docs.intersystems.com and build it"))
+    s.add_argument("--no-build", action="store_true",
+                   help="download only; run `build` later")
+    converter(s)
+    s.set_defaults(func=cmd_fetch)
 
     s = shared(sub.add_parser("doctor", help="check the install"))
     s.add_argument("--deep", action="store_true", help="run conversion QA too")
@@ -646,7 +750,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
-    root = common.find_root(args.root)
+    if args.cmd == "fetch" and not args.root:
+        try:
+            root = common.find_root()
+        except SystemExit:          # nothing on disk yet: fetch creates it
+            root = common.BUNDLED_ROOT
+            root.mkdir(parents=True, exist_ok=True)
+    else:
+        root = common.find_root(args.root)
     config = common.load_config(root)
     return args.func(args, root, config)
 

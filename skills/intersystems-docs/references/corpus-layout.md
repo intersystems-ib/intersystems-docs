@@ -7,7 +7,7 @@ stable interface.
 ## Directory contract
 
 ```
-<corpus root>/
+<skill>/docs/                    the corpus root (override with $ISC_DOCS_ROOT)
 ├── corpus.json                  product registry (aliases, fallback chain, URL template)
 └── <Product>/<Version>/
     ├── PDF/pdfs.zip             the shipped manuals — the only input (not in git)
@@ -27,10 +27,10 @@ and as usable once `index/catalog.json` exists.
 
 `PDF/` and `index/docs.sqlite` are excluded from git — the archives are large
 and the database is derived. The upstream repository also tracks just one set
-(`IRISForHealth/2026.2`); sets converted locally are ignored by default and work
+(`IRISForHealth/2026.3`); sets converted locally are ignored by default and work
 exactly the same, tracked or not. Nothing about *searching* depends on git: it
 depends on `md/` and `index/` being on disk. Only *rebuilding* needs the PDF
-archive back in place.
+archive back in place, which `isc_docs.py fetch` does.
 
 **Document ids are the PDF basenames** (`GOBJ`, `RSQL`, `EHL72`) and are also the
 `KEY=` parameter on `docs.intersystems.com`. They are unique across the set,
