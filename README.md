@@ -32,8 +32,7 @@ This repository is itself a Claude Code marketplace. In Claude Code:
 /plugin install intersystems-docs@intersystems-docs
 ```
 
-The repository is private, so your GitHub account needs access to
-`intersystems-ib`. Updates come through `/plugin update`.
+Updates come through `/plugin update`.
 
 Requirements: Python 3.9+ and SQLite with FTS5 (standard on macOS and most Linux
 builds). Searching and reading use the standard library only. `fetch` and
@@ -287,10 +286,11 @@ diagrams are flattened to their labels. Full mapping and known limits:
 
 # Licence and distribution
 
-The converted manuals are **InterSystems Corporation's copyrighted
-documentation**, reproduced here for internal use. Keep this repository private
-and do not redistribute the contents of `docs/*/*/md/`. That applies to the
-included set and to every set you fetch.
+The manuals under `docs/*/*/md/` are **InterSystems Corporation's copyrighted
+documentation**, which InterSystems publishes on docs.intersystems.com. They are
+included here only converted to Markdown, so they can be searched, and every
+section links back to its page on docs.intersystems.com. For anything
+authoritative, docs.intersystems.com remains the source.
 
-The tooling under `scripts/` contains no documentation content and builds a
-corpus from PDFs that InterSystems publishes on docs.intersystems.com.
+The tooling under `scripts/` contains no documentation content: it builds a
+corpus from the PDF archives InterSystems publishes.
