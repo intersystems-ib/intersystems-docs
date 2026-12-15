@@ -259,6 +259,19 @@ The order is: the requested version → the highest older version of that produc
 → the closest newer one → the product's fallback chain (IRIS for Health → IRIS →
 HealthShare → Ensemble). Aliases and chains live in `corpus.json`.
 
+Fallback also works one book at a time. When the chosen set lacks a book that an
+older version of the same product has — a preview release often ships without
+some manuals — `search`, `show`, `toc`, `list` and `grep` use the book from the
+newest older version that has it, never from a newer one, and label it:
+
+```
+ 4. HXFHIROVW#HXFHIROVW_server_arch_interactions [2026.2]   3 FHIR Server: An Introduction > …
+! HXFHIRSTD is not in IRISForHealth 2027.1 — using IRISForHealth 2026.2
+```
+
+`resolve` lists the backfilled books; `--no-backfill` keeps a command to the
+chosen set alone.
+
 ---
 
 # What is and is not in git

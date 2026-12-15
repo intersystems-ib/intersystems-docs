@@ -74,6 +74,49 @@ def open_db(res: common.Resolution, config: dict) -> sqlite3.Connection:
     return db
 
 
+class Corpus:
+    """The chosen set plus, per missing book, the older set that supplies it."""
+
+    def __init__(self, root, config, args):
+        self.config = config
+        self.res = common.resolve(root, config, args.product, args.version)
+        owner = {} if getattr(args, "no_backfill", False) else \
+            common.backfill(root, self.res)
+        self.owner = {doc.upper(): res for doc, res in owner.items()}
+        self._dbs: dict = {}
+
+    def db(self, res: common.Resolution | None = None) -> sqlite3.Connection:
+        res = res or self.res
+        if res not in self._dbs:
+            self._dbs[res] = open_db(res, self.config)
+        return self._dbs[res]
+
+    def layers(self) -> dict:
+        """{older set: [upper-cased doc ids it supplies]}, newest first."""
+        out: dict = {}
+        for doc, res in self.owner.items():
+            out.setdefault(res, []).append(doc)
+        return out
+
+    def locate(self, doc: str):
+        """(set, db, real id) for a document id, or None."""
+        real = resolve_doc_id(self.db(), doc)
+        if real:
+            return self.res, self.db(), real
+        res = self.owner.get(doc.upper())
+        if res:
+            db = self.db(res)
+            real = resolve_doc_id(db, doc)
+            if real:
+                return res, db, real
+        return None
+
+    def note(self, res: common.Resolution, doc: str) -> list[str]:
+        if res == self.res:
+            return []
+        return [f"! {doc} is not in {self.res.label} — using {res.label}"]
+
+
 def fts_query(text: str, join: str = "AND") -> str | None:
     """Accept plain phrases as well as raw FTS5 syntax."""
     text = text.strip()
@@ -168,23 +211,35 @@ def human_bytes(n: int) -> str:
 # commands
 # ---------------------------------------------------------------------------
 def cmd_search(args, root, config):
-    res = common.resolve(root, config, args.product, args.version)
-    db = open_db(res, config)
+    corpus = Corpus(root, config, args)
+    res = corpus.res
+
+    # Search the chosen set, then each older set restricted to the books it
+    # supplies.  BM25 scores from sets this alike are close enough to merge.
+    targets = [(res, None)] + list(corpus.layers().items())
+    if args.doc:
+        found = corpus.locate(args.doc)
+        targets = [(found[0], [found[2].upper()])] if found else \
+            [(res, [args.doc.upper()])]
 
     def run(match: str):
-        sql = (f"SELECT f.sid, f.doc, bm25(section_fts, {BM25_WEIGHTS}) AS score, "
-               "snippet(section_fts, 4, '<<', '>>', ' … ', 18) AS snip "
-               "FROM section_fts f WHERE section_fts MATCH ?")
-        params: list = [match]
-        if args.doc:
-            sql += " AND f.doc = ?"
-            params.append(args.doc.upper())
-        sql += " ORDER BY score LIMIT ?"
-        params.append(args.limit)
-        try:
-            return db.execute(sql, params).fetchall()
-        except sqlite3.OperationalError as exc:
-            raise SystemExit(f"bad query {args.query!r}: {exc}")
+        hits = []
+        for layer, docs in targets:
+            sql = (f"SELECT f.sid, f.doc, bm25(section_fts, {BM25_WEIGHTS}) AS score, "
+                   "snippet(section_fts, 4, '<<', '>>', ' … ', 18) AS snip "
+                   "FROM section_fts f WHERE section_fts MATCH ?")
+            params: list = [match]
+            if docs:
+                sql += f" AND upper(f.doc) IN ({','.join('?' * len(docs))})"
+                params += docs
+            sql += " ORDER BY score LIMIT ?"
+            params.append(args.limit)
+            try:
+                hits += [(layer, h) for h in
+                         corpus.db(layer).execute(sql, params).fetchall()]
+            except sqlite3.OperationalError as exc:
+                raise SystemExit(f"bad query {args.query!r}: {exc}")
+        return sorted(hits, key=lambda lh: lh[1]["score"])[:args.limit]
 
     hits = run(fts_query(args.query))
     relaxed = False
@@ -197,7 +252,8 @@ def cmd_search(args, root, config):
             relaxed = bool(hits)
 
     rows = []
-    for hit in hits:
+    for layer, hit in hits:
+        db = corpus.db(layer)
         meta = db.execute("SELECT * FROM sections WHERE sid = ?",
                           (hit["sid"],)).fetchone()
         title = db.execute("SELECT title FROM docs WHERE id = ?",
@@ -206,8 +262,8 @@ def cmd_search(args, root, config):
               f"{meta['doc']}:{meta['line_start']}"
         rows.append({
             "ref": ref, "doc": meta["doc"], "doc_title": title,
-            "section": meta["title"], "path": meta["path"],
-            "file": f"{meta['doc']}.md",
+            "version": layer.version, "section": meta["title"],
+            "path": meta["path"], "file": f"{meta['doc']}.md",
             "lines": [meta["line_start"], meta["line_end"]],
             "score": round(hit["score"], 3),
             "snippet": re.sub(r"\s+", " ", hit["snip"]).strip(),
@@ -220,6 +276,11 @@ def cmd_search(args, root, config):
         return 0
     for line in note_lines(res):
         print(line)
+    older = sorted({r["version"] for r in rows if r["version"] != res.version},
+                   key=common.version_key, reverse=True)
+    if older:
+        print(f"! some books are not in {res.label} — hits marked "
+              f"[{'/'.join(older)}] come from that older set")
     if not rows:
         print(f"no hits for {args.query!r} in {res.label}")
         print("try fewer words, or `list --grep` to find the right book")
@@ -228,7 +289,8 @@ def cmd_search(args, root, config):
         print("! no section contains every term — showing best partial matches")
     print(f"{res.label} · {len(rows)} hit(s) for {args.query!r}\n")
     for i, row in enumerate(rows, 1):
-        print(f"{i:2}. {row['ref']}   {row['path']}")
+        mark = "" if row["version"] == res.version else f" [{row['version']}]"
+        print(f"{i:2}. {row['ref']}{mark}   {row['path']}")
         print(f"    {row['file']}:{row['lines'][0]}-{row['lines'][1]} · "
               f"{row['doc_title']}")
         print(f"    {row['snippet'][:280]}")
@@ -238,15 +300,15 @@ def cmd_search(args, root, config):
 
 
 def cmd_show(args, root, config):
-    res = common.resolve(root, config, args.product, args.version)
-    db = open_db(res, config)
+    corpus = Corpus(root, config, args)
     doc, anchor, line = parse_target(args.target)
-    real = resolve_doc_id(db, doc)
-    if not real:
-        print(f"no document {doc!r} in {res.label}; try `list --grep {doc}`",
-              file=sys.stderr)
+    found = corpus.locate(doc)
+    if not found:
+        print(f"no document {doc!r} in {corpus.res.label}; "
+              f"try `list --grep {doc}`", file=sys.stderr)
         return 1
-    doc = real
+    res, db, doc = found
+    notes = note_lines(corpus.res) + corpus.note(res, doc)
     meta = db.execute("SELECT * FROM docs WHERE id = ?", (doc,)).fetchone()
 
     if not (anchor or line or args.section):
@@ -257,6 +319,8 @@ def cmd_show(args, root, config):
                 print(f"\n… truncated at {args.max_bytes} bytes; "
                       f"read {res.md_dir / (doc + '.md')} directly")
             return 0
+        for note in notes:
+            print(note)
         print(f"{doc} — {meta['title']}  ({meta['pages']} pages, "
               f"{meta['sections']} sections, {human_bytes(meta['bytes'])})")
         print(f"file: {res.md_dir / (doc + '.md')}")
@@ -279,12 +343,13 @@ def cmd_show(args, root, config):
         text = payload[:args.max_bytes].decode("utf-8", "ignore")
 
     if args.json:
-        print(json.dumps({"doc": doc, "anchor": row["anchor"],
+        print(json.dumps({"doc": doc, "version": res.version,
+                          "anchor": row["anchor"],
                           "title": row["title"], "path": row["path"],
                           "lines": [row["line_start"], row["line_end"]],
                           "truncated": truncated, "text": text}, indent=1))
         return 0
-    for note in note_lines(res):
+    for note in notes:
         print(note)
     print(f"{doc} § {row['path']}")
     print(f"file: {res.md_dir / (doc + '.md')}  "
@@ -320,12 +385,13 @@ def print_toc(db, doc: str, depth: int) -> int:
 
 
 def cmd_toc(args, root, config):
-    res = common.resolve(root, config, args.product, args.version)
-    db = open_db(res, config)
-    doc = resolve_doc_id(db, args.doc)
-    if not doc:
-        print(f"no document {args.doc!r} in {res.label}", file=sys.stderr)
+    corpus = Corpus(root, config, args)
+    found = corpus.locate(args.doc)
+    if not found:
+        print(f"no document {args.doc!r} in {corpus.res.label}",
+              file=sys.stderr)
         return 1
+    res, db, doc = found
     meta = db.execute("SELECT * FROM docs WHERE id = ?", (doc,)).fetchone()
     rows = db.execute(
         "SELECT * FROM sections WHERE doc = ? AND level <= ? ORDER BY sid",
@@ -333,7 +399,7 @@ def cmd_toc(args, root, config):
     if args.json:
         print(json.dumps([dict(r) for r in rows], indent=1))
         return 0
-    for note in note_lines(res):
+    for note in note_lines(corpus.res) + corpus.note(res, doc):
         print(note)
     print(f"{doc} — {meta['title']}  ({meta['pages']} pages, "
           f"{meta['sections']} sections)\n")
@@ -341,20 +407,31 @@ def cmd_toc(args, root, config):
 
 
 def cmd_list(args, root, config):
-    res = common.resolve(root, config, args.product, args.version)
-    db = open_db(res, config)
-    rows = db.execute("SELECT * FROM docs ORDER BY id").fetchall()
+    corpus = Corpus(root, config, args)
+    res = corpus.res
+    rows = [dict(r, version=res.version) for r in
+            corpus.db().execute("SELECT * FROM docs").fetchall()]
+    for layer, docs in corpus.layers().items():
+        rows += [dict(r, version=layer.version) for r in corpus.db(layer).execute(
+            f"SELECT * FROM docs WHERE upper(id) IN ({','.join('?' * len(docs))})",
+            docs).fetchall()]
+    rows.sort(key=lambda r: r["id"].upper())
     if args.grep:
         pat = re.compile(args.grep, re.I)
         rows = [r for r in rows if pat.search(r["id"]) or pat.search(r["title"])]
     if args.json:
-        print(json.dumps([dict(r) for r in rows], indent=1))
+        print(json.dumps(rows, indent=1))
         return 0
     for note in note_lines(res):
         print(note)
-    print(f"{res.label} · {len(rows)} document(s)\n")
+    older = sum(r["version"] != res.version for r in rows)
+    print(f"{res.label} · {len(rows)} document(s)"
+          + (f", {older} not in this set and taken from an older one"
+             if older else "") + "\n")
     for row in rows:
         flag = " (older release)" if row["stale"] else ""
+        if row["version"] != res.version:
+            flag = f" [from {row['version']}]"
         print(f"{row['id']:<14} {row['pages']:>5}p  {row['title']}{flag}")
     return 0
 
@@ -363,10 +440,12 @@ def cmd_resolve(args, root, config):
     res = common.resolve(root, config, args.product, args.version,
                          require_index=False)
     have = common.available(root)
+    owner = {} if args.no_backfill else common.backfill(root, res)
     if args.json:
         print(json.dumps({"root": str(root), "product": res.product,
                           "version": res.version, "path": str(res.path),
                           "exact": res.exact, "notes": res.notes,
+                          "backfill": {d: r.version for d, r in owner.items()},
                           "available": have}, indent=1))
         return 0
     for note in note_lines(res):
@@ -375,6 +454,12 @@ def cmd_resolve(args, root, config):
     print(f"using:   {res.label}")
     print(f"path:    {res.path}")
     print(f"indexed: {'yes' if (res.index_dir / 'catalog.json').is_file() else 'no'}")
+    layers: dict = {}
+    for doc, layer in owner.items():
+        layers.setdefault(layer.version, []).append(doc)
+    for version, docs in layers.items():
+        print(f"backfill: {len(docs)} book(s) missing here come from "
+              f"{version}: {' '.join(sorted(docs))}")
     print("\navailable:")
     for product, versions in have.items():
         print(f"  {product}: {', '.join(versions)}")
@@ -384,16 +469,20 @@ def cmd_resolve(args, root, config):
 def cmd_grep(args, root, config):
     res = common.resolve(root, config, args.product, args.version,
                          require_index=False)
-    target = str(res.md_dir)
+    targets = [str(res.md_dir)]
+    owner = {} if args.no_backfill else common.backfill(root, res)
+    for layer in dict.fromkeys(owner.values()):
+        targets += sorted(str(p) for p in layer.md_dir.glob("*.md")
+                          if owner.get(p.stem) == layer)
     if shutil.which("rg"):
         cmd = ["rg", "--line-number", "--max-count", str(args.max_count),
                "--color", "never"]
         if args.ignore_case:
             cmd.append("--ignore-case")
-        cmd += [args.pattern, target]
+        cmd += [args.pattern, *targets]
     else:
         cmd = ["grep", "-rn"] + (["-i"] if args.ignore_case else []) + \
-              [args.pattern, target]
+              [args.pattern, *targets]
     for note in note_lines(res):
         print(note)
     return subprocess.call(cmd)
@@ -500,13 +589,19 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--json", action="store_true")
         return p
 
-    s = shared(sub.add_parser("search", help="rank sections by relevance"))
+    def reader(p):
+        p.add_argument("--no-backfill", action="store_true",
+                       help="do not take books missing from this set "
+                            "from an older version")
+        return shared(p)
+
+    s = reader(sub.add_parser("search", help="rank sections by relevance"))
     s.add_argument("query")
     s.add_argument("-n", "--limit", type=int, default=8)
     s.add_argument("--doc", help="restrict to one document id")
     s.set_defaults(func=cmd_search)
 
-    s = shared(sub.add_parser("show", help="print one section"))
+    s = reader(sub.add_parser("show", help="print one section"))
     s.add_argument("target", help="DOC, DOC#ANCHOR or DOC:LINE")
     s.add_argument("--section", help='section number, e.g. "3.2"')
     s.add_argument("--children", action="store_true",
@@ -516,19 +611,19 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
     s.set_defaults(func=cmd_show)
 
-    s = shared(sub.add_parser("toc", help="section tree of one document"))
+    s = reader(sub.add_parser("toc", help="section tree of one document"))
     s.add_argument("doc")
     s.add_argument("--depth", type=int, default=2)
     s.set_defaults(func=cmd_toc)
 
-    s = shared(sub.add_parser("list", help="list documents"))
+    s = reader(sub.add_parser("list", help="list documents"))
     s.add_argument("--grep", help="filter on id or title")
     s.set_defaults(func=cmd_list)
 
-    s = shared(sub.add_parser("resolve", help="show which corpus is used"))
+    s = reader(sub.add_parser("resolve", help="show which corpus is used"))
     s.set_defaults(func=cmd_resolve)
 
-    s = shared(sub.add_parser("grep", help="regex sweep over the markdown"))
+    s = reader(sub.add_parser("grep", help="regex sweep over the markdown"))
     s.add_argument("pattern")
     s.add_argument("-i", "--ignore-case", action="store_true")
     s.add_argument("--max-count", type=int, default=3)

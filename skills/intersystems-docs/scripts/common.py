@@ -173,6 +173,12 @@ class Resolution:
     exact: bool = True
     notes: list[str] = field(default_factory=list)
 
+    def __hash__(self) -> int:
+        return hash(self.path)
+
+    def __eq__(self, other) -> bool:
+        return isinstance(other, Resolution) and self.path == other.path
+
     @property
     def md_dir(self) -> Path:
         return self.path / "md"
@@ -239,6 +245,31 @@ def resolve(root: Path, config: dict, product: str | None = None,
                     f"{name} {version} not available — using nearest: {chosen}")
         return Resolution(name, chosen, root / name / chosen, exact, notes)
     raise SystemExit(f"No usable documentation set under {root}")
+
+
+def backfill(root: Path, res: Resolution) -> dict[str, Resolution]:
+    """{doc id: older set that supplies it} for books the chosen set lacks.
+
+    A new release — a preview especially — can ship without some books.  Each
+    missing book is taken from the newest *older* version of the same product
+    that has it; never from a newer one, which would describe features the
+    requested release does not have.
+    """
+    def books(path: Path) -> set[str]:
+        md = path / "md"
+        return {p.stem for p in md.glob("*.md")} if md.is_dir() else set()
+
+    have = {b.upper() for b in books(res.path)}
+    out: dict[str, Resolution] = {}
+    for version in available(root).get(res.product, []):
+        if version_key(version) >= version_key(res.version):
+            continue
+        layer = Resolution(res.product, version, root / res.product / version)
+        for book in sorted(books(layer.path)):
+            if book.upper() not in have:
+                have.add(book.upper())
+                out[book] = layer
+    return out
 
 
 def doc_url(config: dict, product: str, version: str, doc_id: str) -> str:

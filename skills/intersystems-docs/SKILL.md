@@ -107,6 +107,16 @@ actually answered them**, because behaviour does change between versions and
 products. (A `!` about partial matches is the other signal entirely — see the
 workflow above.)
 
+**A single book missing from the chosen set is taken from an older version.** A
+new release — a preview especially — can ship without some books (the 2027.1
+preview has no FHIR Server manuals). `search`, `show`, `toc`, `list` and `grep`
+then use that book from the newest older version of the same product that has
+it, never from a newer one. Search marks such hits `[2026.2]`, `list` marks the
+books `[from 2026.2]`, and `show`/`toc` print
+`! HXFHIRSTD is not in IRISForHealth 2027.1 — using IRISForHealth 2026.2`.
+Tell the user when an answer came from the older release. `resolve` lists which
+books are backfilled; `--no-backfill` restricts a command to the chosen set.
+
 Run `resolve` when you are unsure what is installed.
 
 ## Citing an answer
