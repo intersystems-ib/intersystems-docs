@@ -59,7 +59,7 @@ def frontmatter(text: str) -> dict:
 def collect_anchors(md_dir: Path) -> dict[str, set[str]]:
     anchors: dict[str, set[str]] = {}
     for path in md_dir.glob("*.md"):
-        found = set(re.findall(r'<a id="([^"]+)"></a>', path.read_text()))
+        found = set(re.findall(r'<a id="([^"]+)"></a>', path.read_text(encoding="utf-8")))
         anchors[path.stem] = found
     return anchors
 
@@ -149,7 +149,7 @@ def run(res: common.Resolution, config: dict, deep: bool = False,
     manifest = {}
     manifest_path = res.index_dir / "manifest.json"
     if manifest_path.is_file():
-        manifest = json.loads(manifest_path.read_text()).get("docs", {})
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8")).get("docs", {})
 
     anchors = collect_anchors(md_dir)
     files = sorted(md_dir.glob("*.md"))
@@ -166,7 +166,7 @@ def run(res: common.Resolution, config: dict, deep: bool = False,
     checked = 0
 
     for path in files:
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         doc = path.stem
         checked += 1
         fm = frontmatter(text)
@@ -238,7 +238,7 @@ def run(res: common.Resolution, config: dict, deep: bool = False,
             source = lengths.get(path.stem)
             if not source:
                 continue
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             # compare like with like: drop front matter and the generated
             # Contents block, which have no counterpart in the PDF body
             text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
@@ -278,6 +278,7 @@ def main(argv=None) -> int:
     ap.add_argument("--deep", action="store_true",
                     help="also compare character counts against the PDFs")
     args = ap.parse_args(argv)
+    common.utf8_stdio()
     lib = common.find_library(args.root)
     config = common.load_config(lib)
     res = common.resolve(lib, config, args.product, args.version,

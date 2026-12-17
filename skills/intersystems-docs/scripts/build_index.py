@@ -238,11 +238,11 @@ def build(res: common.Resolution, config: dict, quiet: bool = False) -> dict:
         "product": res.product, "version": res.version, "generated": stamp,
         "index_version": INDEX_VERSION,
         "documents": sorted(catalog, key=lambda d: d["id"]),
-    }, indent=1) + "\n")
-    with (index_dir / "sections.jsonl").open("w") as fh:
+    }, indent=1) + "\n", encoding="utf-8")
+    with (index_dir / "sections.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
         for row in jsonl:
             fh.write(json.dumps(row, separators=(",", ":")) + "\n")
-    (index_dir / "catalog.md").write_text(catalog_md(res, catalog, sid, stamp))
+    (index_dir / "catalog.md").write_text(catalog_md(res, catalog, sid, stamp), encoding="utf-8")
 
     summary = {"documents": len(catalog), "sections": sid,
                "pages": sum(d["pages"] for d in catalog),
@@ -282,6 +282,7 @@ def main(argv=None) -> int:
     ap.add_argument("--version")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
+    common.utf8_stdio()
     lib = common.find_library(args.root)
     config = common.load_config(lib)
     res = common.resolve(lib, config, args.product, args.version,

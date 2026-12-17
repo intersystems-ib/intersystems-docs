@@ -1046,9 +1046,10 @@ def convert_one(job: dict) -> dict:
         markdown, stats = converter.convert()
         if not job["dry_run"]:
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            previous = out_path.read_text() if out_path.is_file() else None
+            previous = out_path.read_text(encoding="utf-8") if out_path.is_file() else None
             if previous != markdown:
-                out_path.write_text(markdown)
+                # bytes, not text: no CRLF on Windows, same file everywhere
+                out_path.write_bytes(markdown.encode("utf-8"))
                 written = True
             else:
                 written = False
@@ -1083,6 +1084,7 @@ def main(argv=None) -> int:
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
 
+    common.utf8_stdio()
     lib = common.find_library(args.root)
     config = common.load_config(lib)
     res = common.resolve(lib, config, args.product, args.version,
@@ -1110,7 +1112,7 @@ def main(argv=None) -> int:
     manifest = {}
     if manifest_path.is_file():
         try:
-            manifest = json.loads(manifest_path.read_text())
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         except ValueError:
             manifest = {}
     known = manifest.get("docs", {})
@@ -1161,7 +1163,7 @@ def main(argv=None) -> int:
             "product": res.product, "version": res.version,
             "generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "docs": docs,
-        }, indent=1, sort_keys=True) + "\n")
+        }, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
     elapsed = time.time() - started
     print(f"\n{len(converted)} converted, {len(skipped)} unchanged, "

@@ -72,7 +72,8 @@ def ensure_index(res: common.Resolution, config: dict) -> Path:
 
 def open_db(res: common.Resolution, config: dict) -> sqlite3.Connection:
     path = ensure_index(res, config)
-    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    # as_uri() gives file:///C:/… on Windows and escapes spaces everywhere
+    db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
     return db
 
@@ -316,7 +317,7 @@ def cmd_show(args, lib, config):
 
     if not (anchor or line or args.section):
         if args.all:
-            text = (res.md_dir / f"{doc}.md").read_text()
+            text = (res.md_dir / f"{doc}.md").read_text(encoding="utf-8")
             print(text[:args.max_bytes])
             if len(text.encode()) > args.max_bytes:
                 print(f"\n… truncated at {args.max_bytes} bytes; "
@@ -690,7 +691,7 @@ def cmd_pin(args, lib, config):
         pin["product"] = common.canonical_product(config, args.product)
     if args.version:
         pin["version"] = args.version
-    path.write_text(json.dumps(pin, indent=1) + "\n")
+    path.write_text(json.dumps(pin, indent=1) + "\n", encoding="utf-8")
     print(f"{path}: {json.dumps(pin)}")
     if os.environ.get("ISC_DOCS_VERSION") or os.environ.get("ISC_DOCS_PRODUCT"):
         print("! $ISC_DOCS_PRODUCT/$ISC_DOCS_VERSION are set and take "
@@ -742,7 +743,7 @@ def cmd_doctor(args, lib, config):
                       f"  [{where}]")
                 ok = False
                 continue
-            data = json.loads(catalog.read_text())
+            data = json.loads(catalog.read_text(encoding="utf-8"))
             docs = data["documents"]
             stale = [d["id"] for d in docs if d["stale"]]
             pdf_dir = path / "PDF"
@@ -863,6 +864,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    common.utf8_stdio()
     args = build_parser().parse_args(argv)
     lib = common.find_library(args.root)
     config = common.load_config(lib)

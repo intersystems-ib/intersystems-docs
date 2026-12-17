@@ -36,8 +36,10 @@ This repository is itself a Claude Code marketplace. In Claude Code:
 
 Updates come through `/plugin update`.
 
-Requirements: Python 3.9+ and SQLite with FTS5 (standard on macOS and most Linux
-builds). Searching and reading use the standard library only. `fetch` and
+Requirements: Python 3.9+ and SQLite with FTS5 (standard on macOS, Windows and
+most Linux builds). Tested on macOS, Linux and Windows on every push. On Windows
+run the scripts with `python` or `py -3`: the python.org installer provides no
+`python3`. Searching and reading use the standard library only. `fetch` and
 `build` also need `PyMuPDF` (`pip install pymupdf`).
 
 **The first search builds the search index.** It takes about a second and prints
@@ -314,6 +316,8 @@ diagrams are flattened to their labels. Full mapping and known limits:
 
 ```
 ├── .claude-plugin/              marketplace.json + plugin.json
+├── .github/workflows/test.yml   smoke test on Linux, macOS and Windows, every push
+├── tests/smoke_test.py          the same test, locally: python tests/smoke_test.py
 └── skills/intersystems-docs/    the plugin's only skill: everything lives here
     ├── SKILL.md
     ├── scripts/{isc_docs,pdf2md,build_index,qa_check,common}.py

@@ -1,6 +1,6 @@
 {
   "name": "intersystems-docs",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Search the InterSystems manuals offline, and cite them. Ships IRIS for Health 2026.3 (227 books) as indexed Markdown inside the skill, at skills/intersystems-docs/docs/. `isc_docs.py fetch` downloads any other release's PDFs from docs.intersystems.com and converts them in about 40 seconds. Answers questions on ObjectScript, InterSystems SQL, interoperability and productions, HL7, FHIR, DICOM, security, mirroring and system administration from the manuals themselves instead of docs.intersystems.com, which renders client-side and cannot be fetched.",
   "author": {
     "name": "Pierre-Yves Duquesnoy",

@@ -24,6 +24,9 @@ path; it is the only one that is correct for both install methods:
 python3 <skill directory>/scripts/isc_docs.py <command> …
 ```
 
+On Windows, where the python.org installer provides no `python3`, use `python`
+or `py -3` instead; the scripts behave the same.
+
 Typically that is one of:
 
 ```bash

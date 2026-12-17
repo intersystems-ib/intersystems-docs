@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -54,6 +55,20 @@ DEFAULT_CONFIG = {
 }
 
 
+def utf8_stdio() -> None:
+    """Print UTF-8 whatever the console or pipe is.
+
+    On Windows a piped stdout defaults to the ANSI code page (cp1252), which
+    cannot encode characters the manuals use (→, ≤, ✓): printing one would
+    raise UnicodeEncodeError.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 # ---------------------------------------------------------------------------
 # the library: every folder that holds documentation sets
 # ---------------------------------------------------------------------------
@@ -92,7 +107,7 @@ def data_root() -> Path:
 def user_config() -> dict:
     if USER_CONFIG.is_file():
         try:
-            data = json.loads(USER_CONFIG.read_text())
+            data = json.loads(USER_CONFIG.read_text(encoding="utf-8"))
             return data if isinstance(data, dict) else {}
         except (OSError, ValueError):
             pass
@@ -175,7 +190,7 @@ def require_sets(lib: Library) -> None:
 
 def set_info(path: Path) -> dict:
     try:
-        data = json.loads((path / SET_INFO).read_text())
+        data = json.loads((path / SET_INFO).read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -190,7 +205,7 @@ def write_set_info(path: Path, **facts) -> None:
     data.update(facts)
     path.mkdir(parents=True, exist_ok=True)
     (path / SET_INFO).write_text(json.dumps(data, indent=1, sort_keys=True)
-                                 + "\n")
+                                 + "\n", encoding="utf-8")
 
 
 def project_pin(start: Path | None = None) -> tuple[dict, str | None]:
@@ -209,12 +224,12 @@ def project_pin(start: Path | None = None) -> tuple[dict, str | None]:
         path = folder / PROJECT_FILE
         if path.is_file():
             try:
-                data = json.loads(path.read_text())
+                data = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, ValueError) as exc:
                 raise SystemExit(f"{path}: invalid JSON ({exc})")
             pin = {k: str(data[k]) for k in ("product", "version") if data.get(k)}
             return pin, str(path)
-        if folder == Path.home():
+        if folder == Path.home().resolve():
             break
     return {}, None
 
@@ -223,7 +238,7 @@ def load_config(lib: Library) -> dict:
     config = json.loads(json.dumps(DEFAULT_CONFIG))
     for path in lib.configs():
         try:
-            user = json.loads(path.read_text())
+            user = json.loads(path.read_text(encoding="utf-8"))
         except ValueError as exc:
             raise SystemExit(f"{path}: invalid JSON ({exc})")
         for key, value in user.items():
@@ -430,4 +445,4 @@ def load_catalog(res: Resolution) -> dict:
         raise SystemExit(
             f"No index for {res.label}. Build it with:\n"
             f"  isc_docs.py build --product {res.product} --version {res.version}")
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
