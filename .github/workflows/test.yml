@@ -13,7 +13,7 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.12"]
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04       # the newest image no longer offers 3.9
             python: "3.9"          # the oldest version the README promises
     runs-on: ${{ matrix.os }}
     steps:

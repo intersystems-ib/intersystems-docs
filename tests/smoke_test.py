@@ -81,7 +81,13 @@ def main() -> int:
               out[:400])
         out = run("grep", "SetlTrn|Ens.Director", "--max-count", "1",
                   cwd=tmp, env=env, ok=False)
-        check("grep runs", "Ens.Director" in out or "SetlTrn" in out, out[:300])
+        check("grep finds a regex alternation", "Ens.Director" in out, out[:300])
+        bare = dict(env, PATH=os.pathsep.join(
+            d for d in env.get("PATH", "").split(os.pathsep)
+            if not (Path(d) / ("rg.exe" if os.name == "nt" else "rg")).exists()))
+        out = run("grep", "SetlTrn|Ens.Director", "--max-count", "1",
+                  cwd=tmp, env=bare, ok=False)
+        check("grep works without ripgrep", "Ens.Director" in out, out[:300])
 
         # --- pinning --------------------------------------------------------
         subprocess.run(["git", "init", "-q", str(project)], check=True)

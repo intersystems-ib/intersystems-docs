@@ -488,18 +488,39 @@ def cmd_grep(args, lib, config):
     for layer in dict.fromkeys(owner.values()):
         targets += sorted(str(p) for p in layer.md_dir.glob("*.md")
                           if owner.get(p.stem) == layer)
+    for note in note_lines(res):
+        print(note, flush=True)
     if shutil.which("rg"):
         cmd = ["rg", "--line-number", "--max-count", str(args.max_count),
                "--color", "never"]
         if args.ignore_case:
             cmd.append("--ignore-case")
-        cmd += [args.pattern, *targets]
-    else:
-        cmd = ["grep", "-rn"] + (["-i"] if args.ignore_case else []) + \
-              [args.pattern, *targets]
-    for note in note_lines(res):
-        print(note)
-    return subprocess.call(cmd)
+        return subprocess.call(cmd + [args.pattern, *targets])
+    return python_grep(args, targets)
+
+
+def python_grep(args, targets: list[str]) -> int:
+    """ripgrep's output and exit codes, for machines without it (Windows has
+    no grep at all, and POSIX grep reads `a|b` literally)."""
+    try:
+        pattern = re.compile(args.pattern, re.I if args.ignore_case else 0)
+    except re.error as exc:
+        raise SystemExit(f"bad pattern {args.pattern!r}: {exc}")
+    files: list[Path] = []
+    for target in map(Path, targets):
+        files += sorted(target.glob("*.md")) if target.is_dir() else [target]
+    found = False
+    for path in files:
+        count = 0
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for number, line in enumerate(fh, 1):
+                if pattern.search(line):
+                    print(f"{path}:{number}:{line.rstrip()}")
+                    found = True
+                    count += 1
+                    if count >= args.max_count:
+                        break
+    return 0 if found else 1
 
 
 def cmd_index(args, lib, config):
