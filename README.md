@@ -34,7 +34,12 @@ This repository is itself a Claude Code marketplace. In Claude Code:
 /plugin install intersystems-docs@intersystems-docs
 ```
 
-Updates come through `/plugin update`.
+To update, refresh the marketplace, update the plugin, then restart Claude Code:
+
+```bash
+claude plugin marketplace update intersystems-docs
+claude plugin update intersystems-docs@intersystems-docs
+```
 
 Requirements: Python 3.9+ and SQLite with FTS5 (standard on macOS, Windows and
 most Linux builds). Tested on macOS, Linux and Windows on every push. On Windows
@@ -49,7 +54,7 @@ larger, so it is not shipped.
 ## As a clone (to work on the converter)
 
 ```bash
-git clone git@github.com:intersystems-ib/intersystems-docs.git
+git clone https://github.com/intersystems-ib/intersystems-docs.git
 ln -s "$PWD/intersystems-docs/skills/intersystems-docs" ~/.claude/skills/intersystems-docs
 ```
 
@@ -190,12 +195,18 @@ start. When a pinned release is not downloaded yet, every command says so on a
 
 Product names match loosely: `iris4h`, `iris for health`, `health connect` and
 `IRISForHealth` all resolve to the same set. When a requested product or version
-is absent, the tools fall back to the nearest available one and announce it on a
-line starting with `!`:
+is absent, the tools answer from the nearest available one and announce it on
+lines starting with `!`, together with the `fetch` command that would get the
+release asked for:
 
 ```
+! product 'IRIS' is not in this corpus
 ! IRIS 2024.1 not available — using IRISForHealth 2026.3
+! IRIS 2024.1 is not downloaded — get it with: isc_docs.py fetch --product IRIS --version 2024.1
 ```
+
+When a release was asked for by name or pinned, the skill runs that `fetch`
+itself and answers from the release asked for.
 
 The order is: the requested version → the highest older version of that product
 → the closest newer one → the product's fallback chain (IRIS for Health → IRIS →
@@ -204,11 +215,14 @@ HealthShare → Ensemble). Aliases and chains live in `docs/corpus.json`.
 Fallback also works one book at a time. When the chosen set lacks a book that an
 older version of the same product has (a preview release often ships without
 some manuals), `search`, `show`, `toc`, `list` and `grep` use the book from the
-newest older version that has it, never from a newer one, and label it:
+newest older version that has it, never from a newer one, and label it. `search`
+marks each borrowed hit with its version; `show` and `toc` name the book:
 
 ```
+! some books are not in IRISForHealth 2027.1 (preview) — hits marked [2026.3] come from that older set
  4. HXFHIROVW#HXFHIROVW_server_arch_interactions [2026.3]   3 FHIR Server: An Introduction > …
-! HXFHIRSTD is not in IRISForHealth 2027.1 — using IRISForHealth 2026.3
+
+! HXFHIRSTD is not in IRISForHealth 2027.1 (preview) — using IRISForHealth 2026.3
 ```
 
 `resolve` lists the backfilled books; `--no-backfill` keeps a command to the
