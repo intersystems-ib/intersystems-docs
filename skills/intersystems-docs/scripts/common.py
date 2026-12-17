@@ -55,8 +55,12 @@ DEFAULT_CONFIG = {
 
 
 # ---------------------------------------------------------------------------
-# corpus root
+# the library: every folder that holds documentation sets
 # ---------------------------------------------------------------------------
+SET_INFO = "set.json"          # per-set facts that are not in the PDFs: preview
+PROJECT_FILE = ".isc-docs.json"  # a project's pinned product and version
+
+
 def looks_like_corpus(path: Path) -> bool:
     if not path.is_dir():
         return False
@@ -76,41 +80,148 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 BUNDLED_ROOT = SKILL_DIR / "docs"
 
 
-def find_root(explicit: str | None = None) -> Path:
-    """--root -> $ISC_DOCS_ROOT -> user config -> the skill's own docs/ folder.
+def data_root() -> Path:
+    """Where `fetch` stores sets by default: outside the plugin's version
+    folder, so a plugin update does not lose them."""
+    if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+        return Path(os.environ["LOCALAPPDATA"]) / "isc-docs"
+    base = os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"
+    return Path(base) / "isc-docs"
 
-    The default is <skill>/docs, next to SKILL.md and scripts/, so an installed
-    plugin keeps the manuals where a user expects to find them.
-    """
-    candidates: list[Path] = []
-    if explicit:
-        candidates.append(Path(explicit).expanduser())
-    env = os.environ.get("ISC_DOCS_ROOT")
-    if env:
-        candidates.append(Path(env).expanduser())
+
+def user_config() -> dict:
     if USER_CONFIG.is_file():
         try:
             data = json.loads(USER_CONFIG.read_text())
-            if data.get("root"):
-                candidates.append(Path(data["root"]).expanduser())
+            return data if isinstance(data, dict) else {}
         except (OSError, ValueError):
             pass
-    candidates.append(BUNDLED_ROOT)
-    for candidate in candidates:
-        if looks_like_corpus(candidate):
-            return candidate
-    raise SystemExit(
-        f"No InterSystems documentation found at {BUNDLED_ROOT}.\n"
-        "Download the latest set with:  isc_docs.py fetch\n"
-        "or point ISC_DOCS_ROOT (or ~/.config/isc-docs/config.json "
-        '{"root": "…"}) at an existing corpus.'
-    )
+    return {}
 
 
-def load_config(root: Path) -> dict:
+class Library:
+    """The documentation folders, highest priority first.
+
+    `store` is where `fetch` writes; the skill's own `docs/` folder, holding the
+    set that ships with the plugin, is always searched after it.  When the same
+    set is in both, the store's copy wins.
+    """
+
+    def __init__(self, roots: list[Path], store: Path, origin: str):
+        seen: list[Path] = []
+        for root in roots:
+            if root.resolve() not in [s.resolve() for s in seen]:
+                seen.append(root)
+        self.roots = seen
+        self.store = store
+        self.origin = origin            # what chose the store, for doctor
+
+    def sets(self) -> dict[str, dict[str, Path]]:
+        """{product: {version: path}} — first root that has a set wins."""
+        out: dict[str, dict[str, Path]] = {}
+        for root in self.roots:
+            if not root.is_dir():
+                continue
+            for product in sorted(root.iterdir()):
+                if not product.is_dir() or product.name.startswith(".") \
+                        or product.name in ("skill", "scripts", "tools",
+                                            "node_modules"):
+                    continue
+                for version in product.iterdir():
+                    if version.is_dir() and not version.name.startswith(".") \
+                            and ((version / "PDF").is_dir()
+                                 or (version / "md").is_dir()):
+                        out.setdefault(product.name, {}).setdefault(
+                            version.name, version)
+        return out
+
+    def path(self, product: str, version: str) -> Path:
+        return self.sets().get(product, {}).get(version) \
+            or self.store / product / version
+
+    def configs(self) -> list[Path]:
+        """corpus.json files, lowest priority first."""
+        return [r / CONFIG_NAME for r in reversed(self.roots)
+                if (r / CONFIG_NAME).is_file()]
+
+
+def find_library(explicit: str | None = None) -> Library:
+    """--root alone, or: the store, then the skill's own docs/ folder.
+
+    The store is $ISC_DOCS_ROOT, else "root" in ~/.config/isc-docs/config.json,
+    else ~/.local/share/isc-docs (data_root()).
+    """
+    if explicit:
+        root = Path(explicit).expanduser()
+        return Library([root], root, "--root")
+    if os.environ.get("ISC_DOCS_ROOT"):
+        store, origin = Path(os.environ["ISC_DOCS_ROOT"]).expanduser(), \
+            "$ISC_DOCS_ROOT"
+    elif user_config().get("root"):
+        store, origin = Path(user_config()["root"]).expanduser(), \
+            str(USER_CONFIG)
+    else:
+        store, origin = data_root(), "default"
+    return Library([store, BUNDLED_ROOT], store, origin)
+
+
+def require_sets(lib: Library) -> None:
+    if not lib.sets():
+        raise SystemExit(
+            "No InterSystems documentation found in "
+            + ", ".join(str(r) for r in lib.roots) + ".\n"
+            "Download the latest set with:  isc_docs.py fetch")
+
+
+def set_info(path: Path) -> dict:
+    try:
+        data = json.loads((path / SET_INFO).read_text())
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def is_preview(path: Path) -> bool:
+    return bool(set_info(path).get("preview"))
+
+
+def write_set_info(path: Path, **facts) -> None:
+    data = set_info(path)
+    data.update(facts)
+    path.mkdir(parents=True, exist_ok=True)
+    (path / SET_INFO).write_text(json.dumps(data, indent=1, sort_keys=True)
+                                 + "\n")
+
+
+def project_pin(start: Path | None = None) -> tuple[dict, str | None]:
+    """The product and version a project asks for, and what said so.
+
+    $ISC_DOCS_PRODUCT / $ISC_DOCS_VERSION win (a project can set them in its
+    .claude/settings.json "env"); else the nearest .isc-docs.json from the
+    current folder up, which `isc_docs.py pin` writes.
+    """
+    env = {k: os.environ[f"ISC_DOCS_{k.upper()}"] for k in ("product", "version")
+           if os.environ.get(f"ISC_DOCS_{k.upper()}")}
+    if env:
+        return env, "$ISC_DOCS_" + "/$ISC_DOCS_".join(k.upper() for k in env)
+    here = (start or Path.cwd()).resolve()
+    for folder in (here, *here.parents):
+        path = folder / PROJECT_FILE
+        if path.is_file():
+            try:
+                data = json.loads(path.read_text())
+            except (OSError, ValueError) as exc:
+                raise SystemExit(f"{path}: invalid JSON ({exc})")
+            pin = {k: str(data[k]) for k in ("product", "version") if data.get(k)}
+            return pin, str(path)
+        if folder == Path.home():
+            break
+    return {}, None
+
+
+def load_config(lib: Library) -> dict:
     config = json.loads(json.dumps(DEFAULT_CONFIG))
-    path = root / CONFIG_NAME
-    if path.is_file():
+    for path in lib.configs():
         try:
             user = json.loads(path.read_text())
         except ValueError as exc:
@@ -136,22 +247,10 @@ def version_short(version: str) -> str:
     return version.replace(".", "")
 
 
-def available(root: Path) -> dict[str, list[str]]:
-    """{product: [versions, newest first]} for everything present on disk."""
-    out: dict[str, list[str]] = {}
-    for product in sorted(root.iterdir()):
-        if not product.is_dir() or product.name.startswith(".") or product.name in (
-                "skill", "scripts", "tools", "node_modules"):
-            continue
-        versions = []
-        for version in product.iterdir():
-            if not version.is_dir() or version.name.startswith("."):
-                continue
-            if (version / "PDF").is_dir() or (version / "md").is_dir():
-                versions.append(version.name)
-        if versions:
-            out[product.name] = sorted(versions, key=version_key, reverse=True)
-    return out
+def available(lib: Library) -> dict[str, list[str]]:
+    """{product: [versions, newest first]} for everything in the library."""
+    return {product: sorted(versions, key=version_key, reverse=True)
+            for product, versions in sorted(lib.sets().items())}
 
 
 def canonical_product(config: dict, name: str | None) -> str | None:
@@ -177,6 +276,8 @@ class Resolution:
     path: Path
     exact: bool = True
     notes: list[str] = field(default_factory=list)
+    pinned_by: str | None = None       # the project pin that chose this set
+    missing: tuple | None = None       # (product, version) asked for, absent
 
     def __hash__(self) -> int:
         return hash(self.path)
@@ -193,14 +294,24 @@ class Resolution:
         return self.path / "index"
 
     @property
+    def preview(self) -> bool:
+        return is_preview(self.path)
+
+    @property
     def label(self) -> str:
-        return f"{self.product} {self.version}"
+        return f"{self.product} {self.version}" + (
+            " (preview)" if self.preview else "")
 
 
-def pick_version(versions: list[str], want: str | None) -> tuple[str, bool]:
-    """Nearest available version: highest <= want, else the closest above."""
+def pick_version(versions: list[str], want: str | None,
+                 previews: set[str] = frozenset()) -> tuple[str, bool]:
+    """Nearest available version: highest <= want, else the closest above.
+
+    With no version asked for, the newest release that is not a preview.
+    """
     if not want:
-        return versions[0], True
+        released = [v for v in versions if v not in previews]
+        return (released or versions)[0], True
     if want in versions:
         return want, True
     target = version_key(want)
@@ -210,22 +321,42 @@ def pick_version(versions: list[str], want: str | None) -> tuple[str, bool]:
     return min(versions, key=version_key), False
 
 
-def resolve(root: Path, config: dict, product: str | None = None,
-            version: str | None = None, require_index: bool = True) -> Resolution:
-    have = available(root)
+def fetch_hint(product: str, version: str) -> str:
+    return (f"{product} {version} is not downloaded — get it with: "
+            f"isc_docs.py fetch --product {product} --version {version}")
+
+
+def resolve(lib: Library, config: dict, product: str | None = None,
+            version: str | None = None, require_index: bool = True,
+            use_pin: bool = True) -> Resolution:
+    have = available(lib)
     if not have:
-        raise SystemExit(f"No products found under {root}")
+        require_sets(lib)
+        raise SystemExit("No products found")
+    sets = lib.sets()
+
+    pin, pinned_by = project_pin() if use_pin else ({}, None)
+    if product or version:
+        pinned_by = None                # an explicit request beats the pin
+    else:
+        product, version = pin.get("product"), pin.get("version")
+        if not (product or version):
+            pinned_by = None
 
     def usable(name: str) -> list[str]:
         versions = have.get(name, [])
         if not require_index:
             return versions
         ready = [v for v in versions
-                 if (root / name / v / "index" / "catalog.json").is_file()]
+                 if (sets[name][v] / "index" / "catalog.json").is_file()]
         return ready or versions
 
     notes: list[str] = []
+    missing = None
     wanted = canonical_product(config, product) or config.get("default_product")
+    if version and version not in have.get(wanted, []) \
+            and wanted in config["products"]:
+        missing = (wanted, version)
     chain = [wanted] if wanted else []
     chain += config["products"].get(wanted, {}).get("fallback_products", [])
     chain += [p for p in have if p not in chain]
@@ -238,7 +369,8 @@ def resolve(root: Path, config: dict, product: str | None = None,
                 notes.append(f"product {product!r} is not in this corpus")
             first = False
             continue
-        chosen, exact_version = pick_version(versions, version)
+        previews = {v for v in versions if is_preview(sets[name][v])}
+        chosen, exact_version = pick_version(versions, version, previews)
         exact = exact_version and (not product or name == wanted)
         if not exact:
             if wanted and name != wanted:
@@ -248,11 +380,16 @@ def resolve(root: Path, config: dict, product: str | None = None,
             else:
                 notes.append(
                     f"{name} {version} not available — using nearest: {chosen}")
-        return Resolution(name, chosen, root / name / chosen, exact, notes)
-    raise SystemExit(f"No usable documentation set under {root}")
+        if missing:
+            notes.append(fetch_hint(*missing)
+                         + (f" (pinned by {pinned_by})" if pinned_by else ""))
+        return Resolution(name, chosen, sets[name][chosen], exact, notes,
+                          pinned_by if exact else None, missing)
+    raise SystemExit("No usable documentation set in "
+                     + ", ".join(str(r) for r in lib.roots))
 
 
-def backfill(root: Path, res: Resolution) -> dict[str, Resolution]:
+def backfill(lib: Library, res: Resolution) -> dict[str, Resolution]:
     """{doc id: older set that supplies it} for books the chosen set lacks.
 
     A new release — a preview especially — can ship without some books.  Each
@@ -266,10 +403,11 @@ def backfill(root: Path, res: Resolution) -> dict[str, Resolution]:
 
     have = {b.upper() for b in books(res.path)}
     out: dict[str, Resolution] = {}
-    for version in available(root).get(res.product, []):
+    sets = lib.sets().get(res.product, {})
+    for version in available(lib).get(res.product, []):
         if version_key(version) >= version_key(res.version):
             continue
-        layer = Resolution(res.product, version, root / res.product / version)
+        layer = Resolution(res.product, version, sets[version])
         for book in sorted(books(layer.path)):
             if book.upper() not in have:
                 have.add(book.upper())

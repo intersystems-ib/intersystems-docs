@@ -17,7 +17,9 @@ It works on install: one documentation set ships inside the skill.
 
 Any other release (IRIS, an older IRIS for Health, a preview) is one command
 away: `isc_docs.py fetch` downloads its PDF archive from docs.intersystems.com
-and converts it in about 40 seconds.
+and converts it in about 40 seconds. Downloaded sets live outside the plugin, so
+they survive plugin updates. A project can pin the release it runs on, and the
+skill then answers from that release, downloading it on first use.
 
 ---
 
@@ -61,32 +63,42 @@ Do **not** use both installs at once, or you get the same skill twice.
 
 # Where everything is once installed
 
-Everything is in one folder, the skill's own:
+Two folders, searched together. The plugin, with the set it ships:
 
 ```
 ~/.claude/plugins/cache/intersystems-docs/intersystems-docs/<plugin version>/
 └── skills/intersystems-docs/
     ├── SKILL.md                     what Claude reads
-    ├── scripts/isc_docs.py          the one command: search, show, fetch, build…
+    ├── scripts/isc_docs.py          the one command: search, show, fetch, pin…
     ├── references/                  layout, conversion notes, the build runbook
-    └── docs/                        the manuals
+    └── docs/                        the shipped manuals
         ├── corpus.json              product registry: aliases, fallbacks, URLs
         └── IRISForHealth/2026.3/
             ├── md/<DOCID>.md        one Markdown file per manual (GOBJ.md, RSQL.md…)
-            ├── index/               catalog, section index, SQLite full-text index
-            └── PDF/pdfs.zip         the source archive, only after a fetch or build
+            └── index/               catalog, section index, SQLite full-text index
 ```
 
-With a clone the same tree sits under `skills/intersystems-docs/` in the
-repository.
+And the download folder, where `fetch` puts every other release:
 
-`isc_docs.py doctor` prints the folder in use (`root:`) and every set in it.
-Point `ISC_DOCS_ROOT`, or `~/.config/isc-docs/config.json` with
-`{"root": "…"}`, at another folder to keep the manuals somewhere else.
+```
+~/.local/share/isc-docs/             ($XDG_DATA_HOME/isc-docs; %LOCALAPPDATA%\isc-docs on Windows)
+└── IRISForHealth/2025.1/
+    ├── set.json                     where it came from; "preview": true for a pre-release
+    ├── md/  index/                  as above
+    └── PDF/pdfs.zip                 the source archive
+```
 
-**A plugin update installs a new version folder.** Sets you fetched into the old
-one are not carried over. Run `fetch` again after an update (about 40 seconds
-each), or keep extra sets in a folder of your own with `ISC_DOCS_ROOT`.
+**A plugin update replaces the first folder and never touches the second**, so
+downloaded releases stay. This holds for a user install and a project install
+alike: Claude Code keeps every plugin under `~/.claude/plugins/cache/`, and
+nothing is written into your project except `.isc-docs.json` if you pin a
+release.
+
+`isc_docs.py doctor` prints both folders and where each set is. Point
+`ISC_DOCS_ROOT`, or `~/.config/isc-docs/config.json` with `{"root": "…"}`, at
+another folder to download there instead, for example a clone's own
+`skills/intersystems-docs/docs/`. With no version asked for, the default is the
+newest set that is not marked as a preview.
 
 ---
 
@@ -140,12 +152,37 @@ the target of every cross-document link.
 | `resolve --product IRIS --version 2024.1` | Which set answers a request. |
 | `grep "<regex>"` | Exact-string sweep (a method name, an error code). |
 | `fetch [--product P] [--version V]` | Download a release's PDFs from docs.intersystems.com, convert and index them. |
+| `pin [--version V]` | Record the release this project uses, and fetch it if missing. |
 | `build` | Convert PDFs already on disk and rebuild the index. |
 | `index` | Rebuild the search index from the Markdown. No PDFs, no PyMuPDF. |
 | `doctor [--deep]` | Check the install; `--deep` re-verifies conversion fidelity. |
 
 Add `--json` to any read command for structured output, `--product` /
 `--version` to target a specific set, `-n` to change the hit count.
+
+## A project's release
+
+Tell Claude which release a project runs on (*"this customer is on IRIS for
+Health 2025.1"*), or run it yourself in the project:
+
+```bash
+python3 $S pin --version 2025.1                  # writes .isc-docs.json, fetches if missing
+python3 $S pin                                   # show the pin
+python3 $S pin --clear                           # back to the newest release
+```
+
+`.isc-docs.json` sits at the git root; commit it and everyone on the project gets
+answers from the same release. Every command then defaults to it, and an
+explicit `--version` still wins. The alternative is an environment variable in
+the project's `.claude/settings.json`:
+
+```json
+{ "env": { "ISC_DOCS_VERSION": "2025.1", "ISC_DOCS_PRODUCT": "IRISForHealth" } }
+```
+
+It takes precedence over `.isc-docs.json` and applies from the next Claude Code
+start. When a pinned release is not downloaded yet, every command says so on a
+`!` line with the `fetch` command to run, and the skill runs it.
 
 ## Products and versions
 
@@ -183,19 +220,24 @@ chosen set alone.
 python3 $S fetch                                  # latest IRIS for Health
 python3 $S fetch --version 2026.1                 # a specific release
 python3 $S fetch --product IRIS --version 2025.1  # another product
+python3 $S fetch --version 2027.1 --preview       # a pre-release: never the default
 ```
 
 `fetch` downloads
 `https://docs.intersystems.com/<product><version>/csp/docbook/pdfs.zip` (about
 70 MB; `latest` is the current release), reads the release number from the
 PDFs' own metadata, stores the archive at
-`docs/<Product>/<Version>/PDF/pdfs.zip`, then converts and indexes it. Not every
-version has an archive (2025.2 has none), and `fetch` says so.
+`~/.local/share/isc-docs/<Product>/<Version>/PDF/pdfs.zip`, then converts and
+indexes it. A set already there is not downloaded again. Not every version has
+an archive (2025.2 has none), and `fetch` says so. `fetch` needs PyMuPDF and
+checks for it first; without it, prefix the command with
+`uv run --with pymupdf`.
 
 For an archive you already have (from an instance's
 `<install-dir>/csp/docbook/pdfs/`, say), put it at
-`docs/<Product>/<Version>/PDF/pdfs.zip` and run
-`build --product <Product> --version <Version>`. Builds are incremental,
+`~/.local/share/isc-docs/<Product>/<Version>/PDF/pdfs.zip` and run
+`build --product <Product> --version <Version>` (`--preview` for a
+pre-release). Builds are incremental,
 content-hashed and deterministic: an unchanged PDF is never reconverted and its
 Markdown is never rewritten. `--force` reconverts anyway (after changing the
 converter); `--only GSQL,RCOS` limits a build to some books.

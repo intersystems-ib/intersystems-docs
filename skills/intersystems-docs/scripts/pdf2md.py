@@ -1083,9 +1083,9 @@ def main(argv=None) -> int:
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
 
-    root = common.find_root(args.root)
-    config = common.load_config(root)
-    res = common.resolve(root, config, args.product, args.version,
+    lib = common.find_library(args.root)
+    config = common.load_config(lib)
+    res = common.resolve(lib, config, args.product, args.version,
                          require_index=False)
     for note in res.notes:
         print(f"! {note}", file=sys.stderr)

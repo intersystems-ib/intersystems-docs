@@ -6,14 +6,22 @@ docs.intersystems.com publishes every release's manuals as one archive,
 `https://docs.intersystems.com/<urlkey><version without dot>/csp/docbook/pdfs.zip`,
 with `latest` in place of the version for the current release. `fetch` downloads
 it, reads the release from the PDFs' metadata (`Release: Version 2026.3`), puts
-it in place and runs `build`:
+it in the download folder and runs `build`:
 
 ```bash
 python3 scripts/isc_docs.py fetch                                  # latest IRIS for Health
 python3 scripts/isc_docs.py fetch --version 2026.1
 python3 scripts/isc_docs.py fetch --product IRIS --version 2025.1
 python3 scripts/isc_docs.py fetch --no-build                       # download only
+python3 scripts/isc_docs.py pin --version 2025.1                   # pin a project, fetch if missing
 ```
+
+The download folder is `~/.local/share/isc-docs/` (`$XDG_DATA_HOME/isc-docs`;
+`%LOCALAPPDATA%\isc-docs` on Windows), outside the plugin, so a plugin update
+keeps every set fetched there. `$ISC_DOCS_ROOT`, or `"root"` in
+`~/.config/isc-docs/config.json`, moves it. The skill's own `docs/` folder, with
+the set the plugin ships, is always searched as well; when both hold a set, the
+download folder's copy wins. `doctor` prints both folders and where each set is.
 
 About 70 MB and 40 seconds. Not every version has an archive (2025.2 returns
 404); `fetch` says so. Then go to step 4. The manual route below is for an
@@ -28,8 +36,10 @@ archive for `*.pdf` at any depth, and loose `*.pdf` files are picked up too.
 ## 2. Drop it in place
 
 ```
-<skill>/docs/<Product>/<Version>/PDF/pdfs.zip
+~/.local/share/isc-docs/<Product>/<Version>/PDF/pdfs.zip
 ```
+
+(or under `<skill>/docs/` in a clone, to work on the set the plugin ships).
 
 The archives are **not kept in git** (~66 MB each); `fetch` gets one back
 whenever a rebuild needs it. `git add -f` would store one as a git-lfs object if
@@ -100,7 +110,7 @@ unchanged and nothing else would trigger a rebuild.
 
 | Symptom | Cause |
 | --- | --- |
-| `No InterSystems documentation found at …/docs` | The skill's `docs/` folder is missing or empty — run `fetch`, or point `ISC_DOCS_ROOT` at an existing corpus. |
+| `No InterSystems documentation found in …` | Neither the download folder nor the skill's `docs/` folder holds a set — run `fetch`, or point `ISC_DOCS_ROOT` at an existing corpus. |
 | `No search index for …` | The Markdown exists but the index does not — run `build`. |
-| `pdf2md requires PyMuPDF` | `pip install pymupdf`. Only `build` needs it; search and read are standard library. |
+| `fetch converts the PDFs, which needs PyMuPDF` / `pdf2md requires PyMuPDF` | `pip install pymupdf`, or run the same command as `uv run --with pymupdf python3 …`. Only `fetch` and `build` need it; search and read are standard library. `fetch` checks before downloading. |
 | A document reports fewer headings than bookmarks | A layout the converter has not seen. `qa_check.py --doc <ID>` names it; the font and geometry constants live at the top of `pdf2md.py`. |

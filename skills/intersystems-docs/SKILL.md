@@ -33,9 +33,10 @@ python3 ~/.claude/plugins/cache/intersystems-docs/intersystems-docs/*/skills/int
 python3 ~/.claude/skills/intersystems-docs/scripts/isc_docs.py …
 ```
 
-The manuals live beside the scripts, in this skill's own `docs/` folder
-(`docs/<Product>/<Version>/md/<DOCID>.md`), and the script finds them with no
-arguments.
+The script finds the manuals with no arguments. It searches two folders
+together: the set the plugin ships, in this skill's own `docs/` folder, and every
+set downloaded with `fetch`, in `~/.local/share/isc-docs/`, which plugin updates
+leave alone. `resolve` and `doctor` print both.
 
 | Command | Use it for |
 | --- | --- |
@@ -45,7 +46,8 @@ arguments.
 | `list --grep fhir` | Which books exist on a subject. |
 | `resolve --product IRIS --version 2024.1` | Which corpus actually answers a request. |
 | `grep "<regex>"` | Exact-string sweep when full-text search is too fuzzy (a method name, an error code). |
-| `fetch [--version 2026.3]` | Download a PDF set from docs.intersystems.com (latest by default), convert and index it. |
+| `fetch [--version 2026.3]` | Download a PDF set from docs.intersystems.com (the project's pinned release, else the latest), convert and index it. |
+| `pin --version 2025.1` | Record the release this project uses, and fetch it if it is missing. `pin` alone shows it; `pin --clear` removes it. |
 | `build` | Convert PDFs already on disk and rebuild the index. |
 | `doctor [--deep]` | Check the install; `--deep` re-verifies conversion fidelity. |
 
@@ -121,6 +123,39 @@ books are backfilled; `--no-backfill` restricts a command to the chosen set.
 
 Run `resolve` when you are unsure what is installed.
 
+**With no version asked for, the default is the project's pinned release, else
+the newest release that is not a preview.** A preview set (`resolve` labels it
+`(preview)`) answers only when asked for by version or pinned; say so when it
+does.
+
+## A project's release
+
+A project states which release it uses in `.isc-docs.json` at its root, or with
+`ISC_DOCS_VERSION` (and `ISC_DOCS_PRODUCT`) in its `.claude/settings.json`
+`"env"`. Every command then defaults to that release; `resolve` prints
+`pinned:` and what pinned it. An explicit `--version` still wins.
+
+**When the user says which release a project runs on** ("this customer is on
+2025.1", "use the 2024.1 docs here"), pin it from the project's folder:
+
+```bash
+python3 <skill directory>/scripts/isc_docs.py pin --version 2025.1 [--product IRIS]
+```
+
+That writes `.isc-docs.json` at the git root (suggest committing it, so the
+whole team gets the same answers) and fetches the release if it is missing.
+
+**When a `!` line says a set `is not downloaded — get it with: isc_docs.py
+fetch …`, run that command at once, without asking**, when the release is
+pinned or the user asked for that release by number. It takes about 40 seconds
+and 70 MB. Tell the user it was downloaded, then repeat the lookup. Otherwise
+(the version came up only in passing) answer from the nearest set, as the `!`
+line says, and offer the download. If `fetch` stops because PyMuPDF is
+missing, run the `uv run --with pymupdf …` command it prints when `uv` is on
+the PATH; else ask the user to `pip install pymupdf`. A 404 means
+docs.intersystems.com publishes no archive for that release: say so and use the
+nearest set.
+
 ## Citing an answer
 
 Give the book, the section and the URL — all three are in `show`'s header:
@@ -137,7 +172,8 @@ references) are not in every PDF set, and `search` will simply return nothing.
 
 ## Adding a product or a version
 
-Only when the user asks for it — it downloads ~70 MB and needs `PyMuPDF`:
+When the user asks for it, or as described above for a pinned or requested
+release. It downloads ~70 MB and needs `PyMuPDF`:
 
 ```bash
 python3 <skill directory>/scripts/isc_docs.py fetch                       # latest IRIS for Health
@@ -146,14 +182,17 @@ python3 <skill directory>/scripts/isc_docs.py fetch --product IRIS --version 202
 ```
 
 `fetch` downloads `pdfs.zip` from docs.intersystems.com, reads the release from
-the PDFs' own metadata, stores it at `docs/<Product>/<Version>/PDF/pdfs.zip` and
-builds it — about 40 seconds. `build` converts an archive already in place.
+the PDFs' own metadata, stores it at
+`~/.local/share/isc-docs/<Product>/<Version>/PDF/pdfs.zip` and builds it — about
+40 seconds. It does nothing if the set is already there. `build` converts an
+archive already in place. Add `--preview` to either for a pre-release set, so
+it never becomes the default.
 Conversion is idempotent and content-hashed: a rebuild only touches documents
 whose PDF changed. See `references/adding-a-version.md`.
 
-The documentation root is found in this order: `--root` → `$ISC_DOCS_ROOT` →
-`~/.config/isc-docs/config.json` (`{"root": "…"}`) → **this skill's own
-`docs/` folder**.
+The download folder is `$ISC_DOCS_ROOT`, else `"root"` in
+`~/.config/isc-docs/config.json`, else `~/.local/share/isc-docs/`; this skill's
+own `docs/` folder is always searched after it. `--root` uses one folder alone.
 
 The full-text index is not distributed — it is large, binary and derived — so
 **the first search after an install builds it**, which takes about a second and

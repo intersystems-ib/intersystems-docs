@@ -6,10 +6,20 @@ stable interface.
 
 ## Directory contract
 
+The library is two folders, searched together, the first one winning when both
+hold the same set:
+
+1. the **download folder**, where `fetch` writes: `$ISC_DOCS_ROOT`, else
+   `"root"` in `~/.config/isc-docs/config.json`, else `~/.local/share/isc-docs/`;
+2. the skill's own **`docs/`** folder, with the set the plugin ships.
+
+`--root <folder>` replaces both with that one folder. Each has the same shape:
+
 ```
-<skill>/docs/                    the corpus root (override with $ISC_DOCS_ROOT)
+<folder>/
 ├── corpus.json                  product registry (aliases, fallback chain, URL template)
 └── <Product>/<Version>/
+    ├── set.json                 facts the PDFs lack: {"preview": true}, fetch source
     ├── PDF/pdfs.zip             the shipped manuals — the only input (not in git)
     ├── md/<DOCID>.md            one Markdown file per manual
     │   └── assets/<DOCID>/      images, only when converted with --images
@@ -23,7 +33,15 @@ stable interface.
 
 `<Product>` and `<Version>` are directory names; `corpus.json` maps loose names
 onto them. A version directory counts as present once it has `PDF/` or `md/`,
-and as usable once `index/catalog.json` exists.
+and as usable once `index/catalog.json` exists. A set whose `set.json` says
+`"preview": true` (written by `fetch --preview` or `build --preview`) is used
+only when asked for by version or pinned, never as the default.
+
+A project pins a release in `.isc-docs.json` at its root
+(`{"product": "IRISForHealth", "version": "2025.1"}`, written by
+`isc_docs.py pin`), found by walking up from the current folder.
+`$ISC_DOCS_PRODUCT` / `$ISC_DOCS_VERSION` take precedence over it, and an
+explicit `--product` / `--version` over both.
 
 `PDF/` and `index/docs.sqlite` are excluded from git — the archives are large
 and the database is derived. The upstream repository also tracks just one set

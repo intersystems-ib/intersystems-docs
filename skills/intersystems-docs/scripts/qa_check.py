@@ -278,9 +278,9 @@ def main(argv=None) -> int:
     ap.add_argument("--deep", action="store_true",
                     help="also compare character counts against the PDFs")
     args = ap.parse_args(argv)
-    root = common.find_root(args.root)
-    config = common.load_config(root)
-    res = common.resolve(root, config, args.product, args.version,
+    lib = common.find_library(args.root)
+    config = common.load_config(lib)
+    res = common.resolve(lib, config, args.product, args.version,
                          require_index=False)
     return 0 if run(res, config, args.deep, args.doc) else 1
 

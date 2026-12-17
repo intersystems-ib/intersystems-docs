@@ -9,6 +9,7 @@ isc_docs.py — search and read the InterSystems documentation corpus.
     isc_docs.py resolve --product IRIS           which corpus answers a request
     isc_docs.py grep "SetlTrn"                   regex sweep over the markdown
     isc_docs.py fetch [--version 2026.3]         download PDFs, convert, index
+    isc_docs.py pin --version 2025.1             this project wants that release
     isc_docs.py build                            (re)convert and (re)index
     isc_docs.py doctor                           check the install
 
@@ -25,6 +26,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -63,8 +65,8 @@ def ensure_index(res: common.Resolution, config: dict) -> Path:
     except (OSError, sqlite3.Error) as exc:
         raise SystemExit(
             f"Could not write the index to {res.index_dir}: {exc}\n"
-            f"If that location is read-only, copy the corpus somewhere "
-            f"writable and point ISC_DOCS_ROOT at it.")
+            f"If that location is read-only, fetch the set into the "
+            f"download folder instead (see `doctor`).")
     return path
 
 
@@ -78,11 +80,11 @@ def open_db(res: common.Resolution, config: dict) -> sqlite3.Connection:
 class Corpus:
     """The chosen set plus, per missing book, the older set that supplies it."""
 
-    def __init__(self, root, config, args):
+    def __init__(self, lib, config, args):
         self.config = config
-        self.res = common.resolve(root, config, args.product, args.version)
+        self.res = common.resolve(lib, config, args.product, args.version)
         owner = {} if getattr(args, "no_backfill", False) else \
-            common.backfill(root, self.res)
+            common.backfill(lib, self.res)
         self.owner = {doc.upper(): res for doc, res in owner.items()}
         self._dbs: dict = {}
 
@@ -211,8 +213,8 @@ def human_bytes(n: int) -> str:
 # ---------------------------------------------------------------------------
 # commands
 # ---------------------------------------------------------------------------
-def cmd_search(args, root, config):
-    corpus = Corpus(root, config, args)
+def cmd_search(args, lib, config):
+    corpus = Corpus(lib, config, args)
     res = corpus.res
 
     # Search the chosen set, then each older set restricted to the books it
@@ -300,8 +302,8 @@ def cmd_search(args, root, config):
     return 0
 
 
-def cmd_show(args, root, config):
-    corpus = Corpus(root, config, args)
+def cmd_show(args, lib, config):
+    corpus = Corpus(lib, config, args)
     doc, anchor, line = parse_target(args.target)
     found = corpus.locate(doc)
     if not found:
@@ -385,8 +387,8 @@ def print_toc(db, doc: str, depth: int) -> int:
     return 0
 
 
-def cmd_toc(args, root, config):
-    corpus = Corpus(root, config, args)
+def cmd_toc(args, lib, config):
+    corpus = Corpus(lib, config, args)
     found = corpus.locate(args.doc)
     if not found:
         print(f"no document {args.doc!r} in {corpus.res.label}",
@@ -407,8 +409,8 @@ def cmd_toc(args, root, config):
     return print_toc(db, doc, args.depth)
 
 
-def cmd_list(args, root, config):
-    corpus = Corpus(root, config, args)
+def cmd_list(args, lib, config):
+    corpus = Corpus(lib, config, args)
     res = corpus.res
     rows = [dict(r, version=res.version) for r in
             corpus.db().execute("SELECT * FROM docs").fetchall()]
@@ -437,22 +439,29 @@ def cmd_list(args, root, config):
     return 0
 
 
-def cmd_resolve(args, root, config):
-    res = common.resolve(root, config, args.product, args.version,
+def cmd_resolve(args, lib, config):
+    res = common.resolve(lib, config, args.product, args.version,
                          require_index=False)
-    have = common.available(root)
-    owner = {} if args.no_backfill else common.backfill(root, res)
+    have = common.available(lib)
+    sets = lib.sets()
+    owner = {} if args.no_backfill else common.backfill(lib, res)
     if args.json:
-        print(json.dumps({"root": str(root), "product": res.product,
+        print(json.dumps({"root": str(lib.store),
+                          "roots": [str(r) for r in lib.roots],
+                          "product": res.product,
                           "version": res.version, "path": str(res.path),
-                          "exact": res.exact, "notes": res.notes,
+                          "preview": res.preview, "exact": res.exact,
+                          "pinned_by": res.pinned_by,
+                          "missing": list(res.missing) if res.missing else None,
+                          "notes": res.notes,
                           "backfill": {d: r.version for d, r in owner.items()},
                           "available": have}, indent=1))
         return 0
-    for note in note_lines(res):
-        print(note)
-    print(f"root:    {root}")
+    for line in note_lines(res):
+        print(line)
     print(f"using:   {res.label}")
+    if res.pinned_by:
+        print(f"pinned:  {res.pinned_by}")
     print(f"path:    {res.path}")
     print(f"indexed: {'yes' if (res.index_dir / 'catalog.json').is_file() else 'no'}")
     layers: dict = {}
@@ -461,17 +470,20 @@ def cmd_resolve(args, root, config):
     for version, docs in layers.items():
         print(f"backfill: {len(docs)} book(s) missing here come from "
               f"{version}: {' '.join(sorted(docs))}")
-    print("\navailable:")
+    print(f"\ndownloads go to: {lib.store}")
+    print("available:")
     for product, versions in have.items():
-        print(f"  {product}: {', '.join(versions)}")
+        print(f"  {product}: " + ", ".join(
+            v + (" (preview)" if common.is_preview(sets[product][v]) else "")
+            for v in versions))
     return 0
 
 
-def cmd_grep(args, root, config):
-    res = common.resolve(root, config, args.product, args.version,
+def cmd_grep(args, lib, config):
+    res = common.resolve(lib, config, args.product, args.version,
                          require_index=False)
     targets = [str(res.md_dir)]
-    owner = {} if args.no_backfill else common.backfill(root, res)
+    owner = {} if args.no_backfill else common.backfill(lib, res)
     for layer in dict.fromkeys(owner.values()):
         targets += sorted(str(p) for p in layer.md_dir.glob("*.md")
                           if owner.get(p.stem) == layer)
@@ -489,10 +501,10 @@ def cmd_grep(args, root, config):
     return subprocess.call(cmd)
 
 
-def cmd_index(args, root, config):
+def cmd_index(args, lib, config):
     """Rebuild the index from the Markdown alone — no PDFs, no PyMuPDF."""
     import build_index
-    res = common.resolve(root, config, args.product, args.version,
+    res = common.resolve(lib, config, args.product, args.version,
                          require_index=False)
     for note in note_lines(res):
         print(note)
@@ -503,14 +515,22 @@ def cmd_index(args, root, config):
     return 0
 
 
-def cmd_build(args, root, config):
+def cmd_build(args, lib, config):
     import pdf2md
     import build_index
-    argv = []
-    for flag, value in (("--root", str(root)), ("--product", args.product),
-                        ("--version", args.version)):
-        if value:
-            argv += [flag, value]
+    # Build one set where it lives; a set not yet anywhere goes to the store.
+    res = common.resolve(lib, config, args.product, args.version,
+                         require_index=False)
+    if args.version and (res.version != args.version
+                         or (args.product and not res.exact)):
+        product = common.canonical_product(config, args.product) \
+            or res.product
+        path = lib.path(product, args.version)
+        res = common.Resolution(product, args.version, path)
+    one = common.Library([res.path.parent.parent], res.path.parent.parent,
+                         "build")
+    argv = ["--root", str(one.store), "--product", res.product,
+            "--version", res.version]
     for flag in ("force", "images", "dry_run"):
         if getattr(args, flag, False):
             argv.append("--" + flag.replace("_", "-"))
@@ -521,9 +541,11 @@ def cmd_build(args, root, config):
     rc = pdf2md.main(argv)
     if rc or getattr(args, "dry_run", False):
         return rc
-    res = common.resolve(root, config, args.product, args.version,
-                         require_index=False)
-    build_index.build(res, config)
+    if getattr(args, "preview", False):
+        common.write_set_info(res.path, preview=True)
+    build_index.build(common.resolve(one, config, res.product, res.version,
+                                     require_index=False, use_pin=False),
+                      config)
     return 0
 
 
@@ -579,19 +601,45 @@ def download(url: str, dest: Path) -> None:
         raise SystemExit(f"{url}: {exc}")
 
 
-def cmd_fetch(args, root, config):
+def have_pymupdf() -> bool:
+    try:
+        import fitz  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def cmd_fetch(args, lib, config):
     """Download a PDF archive from docs.intersystems.com, then build it."""
+    pin, pinned_by = common.project_pin()
+    if not (args.product or args.version):
+        args.product, args.version = pin.get("product"), pin.get("version")
+        if args.product or args.version:
+            print(f"fetching what {pinned_by} asks for", file=sys.stderr)
     product = common.canonical_product(config, args.product) \
         or config.get("default_product")
     spec = config["products"].get(product)
     if not spec:
         raise SystemExit(f"unknown product {args.product!r}; add it to "
-                         f"{root / common.CONFIG_NAME}")
+                         f"{lib.store / common.CONFIG_NAME}")
     want = args.version or "latest"
+    have = lib.sets().get(product, {})
+    if want in have and (have[want] / "index" / "catalog.json").is_file() \
+            and not args.force:
+        print(f"{product} {want} is already here: {have[want]}",
+              file=sys.stderr)
+        return 0
+    if not getattr(args, "no_build", False) and not have_pymupdf():
+        raise SystemExit(
+            "fetch converts the PDFs, which needs PyMuPDF. Install it with\n"
+            "  pip install pymupdf\n"
+            "or run this command through uv, which needs no install:\n"
+            "  uv run --with pymupdf python3 " + " ".join(sys.argv))
     slug = "latest" if want == "latest" else common.version_short(want)
     url = (f"https://docs.intersystems.com/{spec['urlkey']}{slug}"
            f"/csp/docbook/pdfs.zip")
-    tmp = root / f".fetch-{product}-{slug}.zip"
+    lib.store.mkdir(parents=True, exist_ok=True)
+    tmp = lib.store / f".fetch-{product}-{slug}.zip"
     print(f"Downloading {url}", file=sys.stderr)
     download(url, tmp)
     version = archive_release(tmp)
@@ -601,17 +649,61 @@ def cmd_fetch(args, root, config):
     if want != "latest" and version != want:
         print(f"! asked for {want}, the archive is release {version}",
               file=sys.stderr)
-    target = root / product / version / "PDF" / "pdfs.zip"
+    path = lib.store / product / version
+    target = path / "PDF" / "pdfs.zip"
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp.replace(target)
+    common.write_set_info(path, source=url, preview=bool(args.preview),
+                          fetched=time.strftime("%Y-%m-%d"))
     print(f"{product} {version} → {target}", file=sys.stderr)
-    if args.no_build:
+    if getattr(args, "no_build", False):
         return 0
     args.product, args.version = product, version
-    return cmd_build(args, root, config)
+    return cmd_build(args, common.Library([lib.store], lib.store, "fetch"),
+                     config)
 
 
-def cmd_doctor(args, root, config):
+def project_folder() -> Path:
+    """The git work tree around the current folder, else the folder itself."""
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, check=True)
+        return Path(top.stdout.strip())
+    except (OSError, subprocess.CalledProcessError):
+        return Path.cwd()
+
+
+def cmd_pin(args, lib, config):
+    """Record the release a project uses, then make sure it is downloaded."""
+    path = project_folder() / common.PROJECT_FILE
+    if args.clear:
+        path.unlink(missing_ok=True)
+        print(f"removed {path}; the newest release is the default again")
+        return 0
+    if not (args.product or args.version):
+        pin, pinned_by = common.project_pin()
+        print(json.dumps(pin) + f"  ({pinned_by})" if pinned_by
+              else "no release pinned here")
+        return 0
+    pin = {}
+    if args.product:
+        pin["product"] = common.canonical_product(config, args.product)
+    if args.version:
+        pin["version"] = args.version
+    path.write_text(json.dumps(pin, indent=1) + "\n")
+    print(f"{path}: {json.dumps(pin)}")
+    if os.environ.get("ISC_DOCS_VERSION") or os.environ.get("ISC_DOCS_PRODUCT"):
+        print("! $ISC_DOCS_PRODUCT/$ISC_DOCS_VERSION are set and take "
+              "precedence over this file")
+    product = pin.get("product") or config.get("default_product")
+    if not args.version or args.version in lib.sets().get(product, {}) \
+            or args.no_fetch:
+        return 0
+    args.product, args.version = product, args.version
+    return cmd_fetch(args, lib, config)
+
+
+def cmd_doctor(args, lib, config):
     ok = True
     print(f"python:  {sys.version.split()[0]}")
     try:
@@ -628,15 +720,26 @@ def cmd_doctor(args, root, config):
         print("fts5:    MISSING — search will not work")
         ok = False
     print(f"ripgrep: {'yes' if shutil.which('rg') else 'no (grep fallback)'}")
-    print(f"root:    {root}")
-    for product, versions in common.available(root).items():
+    print(f"downloads go to: {lib.store}  ({lib.origin})")
+    pin, pinned_by = common.project_pin()
+    if pinned_by:
+        print(f"pinned here: {json.dumps(pin)}  ({pinned_by})")
+    for root in lib.roots:
+        print(f"library: {root}" + ("" if root.is_dir() else "  (empty)"))
+    sets = lib.sets()
+    for product, versions in common.available(lib).items():
         for version in versions:
-            path = root / product / version
+            path = sets[product][version]
             md = len(list((path / "md").glob("*.md"))) if (path / "md").is_dir() else 0
             catalog = path / "index" / "catalog.json"
+            where = "shipped" if path.parent.parent == common.BUNDLED_ROOT \
+                else str(path.parent.parent)
+            label = f"{product} {version}" + (
+                " (preview)" if common.is_preview(path) else "")
             if not catalog.is_file():
-                print(f"  {product} {version}: {md} md files, NO INDEX "
-                      f"— run `build --product {product} --version {version}`")
+                print(f"  {label}: {md} md files, NO INDEX "
+                      f"— run `build --product {product} --version {version}`"
+                      f"  [{where}]")
                 ok = False
                 continue
             data = json.loads(catalog.read_text())
@@ -645,12 +748,12 @@ def cmd_doctor(args, root, config):
             pdf_dir = path / "PDF"
             has_pdf = pdf_dir.is_dir() and (any(pdf_dir.glob("*.zip"))
                                             or any(pdf_dir.glob("*.pdf")))
-            print(f"  {product} {version}: {len(docs)} documents, "
+            print(f"  {label}: {len(docs)} documents, "
                   f"{sum(d['pages'] for d in docs)} pages, "
                   f"{sum(d['sections'] for d in docs)} sections"
                   + (f", {len(stale)} at an older release" if stale else "")
-                  + ("" if has_pdf else "; no source PDFs (search works, "
-                                        "rebuilding needs them)"))
+                  + ("" if has_pdf else "; no source PDFs")
+                  + f"  [{where}]")
             if md != len(docs):
                 print(f"    ! {md} markdown files but {len(docs)} indexed "
                       f"— re-run build")
@@ -658,7 +761,7 @@ def cmd_doctor(args, root, config):
     if args.deep:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import qa_check
-        res = common.resolve(root, config, args.product, args.version)
+        res = common.resolve(lib, config, args.product, args.version)
         ok = qa_check.run(res, config) and ok
     return 0 if ok else 1
 
@@ -692,6 +795,9 @@ def build_parser() -> argparse.ArgumentParser:
                        help="extract screenshots into md/assets/<DOCID>/")
         p.add_argument("--dry-run", action="store_true",
                        help="convert and report, write nothing")
+        p.add_argument("--preview", action="store_true",
+                       help="mark the set as a preview: used only when asked "
+                            "for by version, never as the default")
 
     s = reader(sub.add_parser("search", help="rank sections by relevance"))
     s.add_argument("query")
@@ -742,6 +848,14 @@ def build_parser() -> argparse.ArgumentParser:
     converter(s)
     s.set_defaults(func=cmd_fetch)
 
+    s = shared(sub.add_parser(
+        "pin", help="record the release this project uses, and fetch it"))
+    s.add_argument("--clear", action="store_true", help="remove the pin")
+    s.add_argument("--no-fetch", action="store_true",
+                   help="record the pin only; do not download")
+    converter(s)
+    s.set_defaults(func=cmd_pin)
+
     s = shared(sub.add_parser("doctor", help="check the install"))
     s.add_argument("--deep", action="store_true", help="run conversion QA too")
     s.set_defaults(func=cmd_doctor)
@@ -750,16 +864,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
-    if args.cmd == "fetch" and not args.root:
-        try:
-            root = common.find_root()
-        except SystemExit:          # nothing on disk yet: fetch creates it
-            root = common.BUNDLED_ROOT
-            root.mkdir(parents=True, exist_ok=True)
-    else:
-        root = common.find_root(args.root)
-    config = common.load_config(root)
-    return args.func(args, root, config)
+    lib = common.find_library(args.root)
+    config = common.load_config(lib)
+    return args.func(args, lib, config)
 
 
 if __name__ == "__main__":
