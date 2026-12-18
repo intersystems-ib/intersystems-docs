@@ -39,13 +39,16 @@ only when asked for by version or pinned, never as the default.
 
 A project pins a release in `.isc-docs.json` at its root
 (`{"product": "IRISForHealth", "version": "2025.1"}`, written by
-`isc_docs.py pin`), found by walking up from the current folder.
+`isc_docs.py pin`), found by walking up from the current folder. A
+`"versions"` object records the releases of companion products, such as the
+IAM a project runs (`"versions": {"Kong": "3.14"}`, written by `pin --product
+kong --version 3.14`); a command naming that product reports it.
 `$ISC_DOCS_PRODUCT` / `$ISC_DOCS_VERSION` take precedence over it, and an
 explicit `--product` / `--version` over both.
 
 `PDF/` and `index/docs.sqlite` are excluded from git — the archives are large
-and the database is derived. The upstream repository also tracks just one set
-(`IRISForHealth/2026.3`); sets converted locally are ignored by default and work
+and the database is derived. The upstream repository tracks two sets
+(`IRISForHealth/2026.3` and `Components/current`); sets converted locally are ignored by default and work
 exactly the same, tracked or not. Nothing about *searching* depends on git: it
 depends on `md/` and `index/` being on disk. Only *rebuilding* needs the PDF
 archive back in place, which `isc_docs.py fetch` does.
@@ -147,3 +150,33 @@ never replaces a working index.
 `docs.<ID>.pdf_sha256` drives incremental conversion: a document is reconverted
 only when its PDF bytes change, or when `--force` is passed. `stats.bookmarks`
 and `stats.headings` are what `qa_check.py` compares to prove nothing was lost.
+
+## Products that are not PDF releases
+
+`corpus.json` marks two products differently from the IRIS releases:
+
+- **`latest_only`**: the publisher keeps only current documentation. The
+  newest set always answers; a version asked for or pinned is reported, not
+  downloaded, and no book is backfilled from an older set.
+- **`companion`**: never a fallback for another product, and never answers
+  unless named with `--product`.
+
+`Components/current` is built from
+`https://docs.intersystems.com/components/csp/docbook/pdfs.zip` (`archive_url`)
+like any PDF set, except that `listed_only` converts only the books the
+archive's own `index.html` links to; its version is the name `current`
+(`archive_version`), since the archive spans products and releases.
+
+`Kong/<release>` is built by `scripts/kong2md.py` from the Markdown pages
+listed in `https://developer.konghq.com/llms.txt`: the sections named in
+`kong_sections`, without the paths in `kong_exclude` and without pages whose
+`works_on` lacks `on-prem`. The pages are kept in `source/pages.zip` (with
+`llms.txt` and `pages.json`), so `build --product kong` reconverts offline.
+The release is the version of the Gateway Admin API specification listed
+there. Each page becomes one document whose id is its URL path with dots
+(`gateway/entities/route/` → `gateway.entities.route`; ids over 100 characters
+are cut and end in a hash), with the same front matter as a PDF book (`pages:
+0`; `release:` holds the page's minimum Gateway version, e.g. `Kong Gateway
+3.10+`), an `<a id>` before every heading using the site's own anchor slugs,
+and links to other kept pages rewritten to `<id>.md`. API reference pages, one
+OpenAPI document each, get a section per operation and per component.

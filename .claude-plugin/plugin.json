@@ -1,7 +1,7 @@
 {
   "name": "intersystems-docs",
-  "version": "1.3.1",
-  "description": "Search the InterSystems manuals offline, and cite them. Ships IRIS for Health 2026.3 (227 books) as indexed Markdown inside the skill, at skills/intersystems-docs/docs/. `isc_docs.py fetch` downloads any other release's PDFs from docs.intersystems.com and converts them in about 40 seconds. Answers questions on ObjectScript, InterSystems SQL, interoperability and productions, HL7, FHIR, DICOM, security, mirroring and system administration from the manuals themselves instead of docs.intersystems.com, which renders client-side and cannot be fetched.",
+  "version": "1.4.0",
+  "description": "Search the InterSystems manuals offline, and cite them. Ships IRIS for Health 2026.3 (227 books) and the components manuals (IAM install guide, Kubernetes Operator, VS Code, drivers) as indexed Markdown inside the skill. `isc_docs.py fetch` downloads any other release's PDFs from docs.intersystems.com and converts them in about 40 seconds; `fetch --product kong` downloads Kong's documentation of Kong Gateway Enterprise, which InterSystems ships as IAM (InterSystems API Manager). Answers questions on ObjectScript, InterSystems SQL, interoperability and productions, HL7, FHIR, DICOM, security, mirroring, system administration and IAM from the documentation itself instead of docs.intersystems.com, which renders client-side and cannot be fetched.",
   "author": {
     "name": "Pierre-Yves Duquesnoy",
     "url": "https://github.com/intersystems-ib"
@@ -19,6 +19,8 @@
     "fhir",
     "interoperability",
     "healthshare",
-    "offline"
+    "offline",
+    "api-manager",
+    "kong"
   ]
 }

@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "The InterSystems manuals as indexed, searchable Markdown for Claude Code, with a command that fetches any release.",
-    "version": "1.3.1"
+    "version": "1.4.0"
   },
   "plugins": [
     {
       "name": "intersystems-docs",
       "source": "./",
-      "description": "Search the InterSystems manuals offline and answer with a citation and a docs.intersystems.com URL, instead of fetching a site that renders client-side and returns nothing. Ships IRIS for Health 2026.3 (227 books, 13,520 pages, 12,886 sections) inside the skill, so it works on install. `isc_docs.py fetch` downloads another release's PDF archive from docs.intersystems.com and converts it in about 40 seconds. Downloaded releases live in ~/.local/share/isc-docs and survive plugin updates. Version-aware: a project can pin its release (`isc_docs.py pin`), which is downloaded on first use; ask for a release you have and it uses it, or says which one it fell back to.",
-      "version": "1.3.1",
+      "description": "Search the InterSystems manuals offline and answer with a citation and a docs.intersystems.com URL, instead of fetching a site that renders client-side and returns nothing. Ships IRIS for Health 2026.3 (227 books, 13,520 pages, 12,886 sections) and the components manuals (IAM 3.14 install guide, Kubernetes Operator, VS Code, Studio, drivers) inside the skill, so it works on install. `isc_docs.py fetch` downloads another release's PDF archive from docs.intersystems.com and converts it in about 40 seconds. For IAM (InterSystems API Manager, which is Kong Gateway Enterprise), `fetch --product kong` downloads Kong's own documentation: Gateway, plugins, how-tos, decK and the Admin API. Downloaded releases live in ~/.local/share/isc-docs and survive plugin updates. Version-aware: a project can pin its IRIS and IAM releases (`isc_docs.py pin`); ask for a release you have and it uses it, or says which one it fell back to.",
+      "version": "1.4.0",
       "category": "documentation",
       "keywords": [
         "intersystems",
@@ -26,9 +26,11 @@
         "fhir",
         "interoperability",
         "offline",
-        "search"
+        "search",
+        "api-manager",
+        "kong"
       ]
     }
   ],
-  "version": "1.3.1"
+  "version": "1.4.0"
 }

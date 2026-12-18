@@ -5,13 +5,17 @@ __pycache__/
 # --- What ships ---------------------------------------------------------------
 # The documentation lives inside the skill, at skills/intersystems-docs/docs/,
 # so an installed plugin keeps everything in one place. A download carries
-# exactly ONE set — the one re-included below — so the plugin stays small. Sets
+# two sets — the ones re-included below — so the plugin stays small. Sets
 # you fetch or build yourself stay on your machine. Track one on purpose with:
 #     git add -f skills/intersystems-docs/docs/<Product>/<Version>/{md,index}
 /skills/intersystems-docs/docs/*/*/md/**
 /skills/intersystems-docs/docs/*/*/index/**
 !/skills/intersystems-docs/docs/IRISForHealth/2026.3/md/**
 !/skills/intersystems-docs/docs/IRISForHealth/2026.3/index/**
+# …and the Components set (IAM install guides, Kubernetes Operator, VS Code…),
+# small and always current.
+!/skills/intersystems-docs/docs/Components/current/md/**
+!/skills/intersystems-docs/docs/Components/current/index/**
 
 # Rebuildable from the Markdown in about a second; large and binary. Listed
 # after the re-include above so it still applies to the shipped set.

@@ -106,6 +106,23 @@ changed are reconverted, and the index is rebuilt from whatever Markdown is on
 disk. If you change the converter itself, pass `--force`, because the PDFs are
 unchanged and nothing else would trigger a rebuild.
 
+## 6. Kong and the components set
+
+Neither follows the release-by-release model:
+
+```bash
+isc_docs.py fetch --product kong              # developer.konghq.com, newest Gateway release
+isc_docs.py fetch --product kong --force      # refresh: Kong publishes every few months
+isc_docs.py fetch --product components --force
+isc_docs.py build --product kong              # reconvert source/pages.zip, offline
+```
+
+`fetch --product kong` needs no PyMuPDF. `--only gateway/entities,plugins/acl`
+limits it to pages under those URL paths. A new Gateway release lands in its
+own folder (`Kong/3.17`) and becomes the answer; delete the older folder when
+you like. Which pages are taken is set in `corpus.json` (`kong_sections`,
+`kong_exclude`, `kong_api`); see `corpus-layout.md`.
+
 ## Troubleshooting
 
 | Symptom | Cause |
@@ -114,3 +131,5 @@ unchanged and nothing else would trigger a rebuild.
 | `No search index for …` | The Markdown exists but the index does not — run `build`. |
 | `fetch converts the PDFs, which needs PyMuPDF` / `pdf2md requires PyMuPDF` | `pip install pymupdf`, or run the same command as `uv run --with pymupdf python3 …`. Only `fetch` and `build` need it; search and read are standard library. `fetch` checks before downloading. |
 | A document reports fewer headings than bookmarks | A layout the converter has not seen. `qa_check.py --doc <ID>` names it; the font and geometry constants live at the top of `pdf2md.py`. |
+| `Kong is not downloaded — get it with: isc_docs.py fetch --product Kong` | Kong's documentation is fetched on first use, not shipped. Run the command. |
+| `N of M pages failed; try again later` | developer.konghq.com refused or timed out on more than a tenth of the pages. Nothing was replaced; run it again later. |

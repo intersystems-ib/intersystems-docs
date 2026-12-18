@@ -51,6 +51,85 @@ DEFAULT_CONFIG = {
             "aliases": ["cache", "caché", "intersystems cache"],
             "fallback_products": ["IRIS"],
         },
+        "Components": {
+            "title": "InterSystems components: IAM install and upgrade guides, Kubernetes Operator, VS Code, Studio, drivers, Reports, Adaptive Analytics, AI Hub",
+            "urlkey": "components",
+            "aliases": [
+                "components",
+                "component",
+                "iam guide",
+                "iam install",
+                "ciam",
+                "iko",
+                "kubernetes operator",
+                "vs code",
+                "vscode",
+                "studio",
+                "drivers",
+                "intersystems reports",
+                "adaptive analytics"
+            ],
+            "url_template": "https://docs.intersystems.com/components/csp/docbook/DocBook.UI.Page.cls?KEY={id}",
+            "archive_url": "https://docs.intersystems.com/components/csp/docbook/pdfs.zip",
+            "archive_version": "current",
+            "listed_only": True,
+            "latest_only": True,
+            "companion": True,
+            "fallback_products": []
+        },
+        "Kong": {
+            "title": "Kong Gateway Enterprise, which InterSystems ships as IAM (InterSystems API Manager)",
+            "source": "kong",
+            "aliases": [
+                "kong",
+                "kong gateway",
+                "kong enterprise",
+                "kong gateway enterprise",
+                "iam",
+                "api manager",
+                "intersystems api manager"
+            ],
+            "url_template": "https://developer.konghq.com/{id}",
+            "latest_only": True,
+            "companion": True,
+            "fallback_products": [],
+            "kong_sections": [
+                "Kong Gateway",
+                "API Gateway Plugins",
+                "How-To Guides",
+                "AI Gateway",
+                "AI Gateway Policies",
+                "deck",
+                "API Reference"
+            ],
+            "kong_api": [
+                "api/gateway/admin-ee",
+                "api/gateway/status"
+            ],
+            "kong_exclude": [
+                "dedicated-cloud-gateways",
+                "serverless-gateways",
+                "konnect-platform",
+                "konnect-reference-platform",
+                "operator",
+                "kubernetes-ingress-controller",
+                "mesh",
+                "event-gateway",
+                "kong-harnesses",
+                "ai-cost-management",
+                "dev-portal",
+                "observability",
+                "premium-partners",
+                "metering-and-billing",
+                "catalog",
+                "insomnia",
+                "inso-cli",
+                "kongctl",
+                "terraform",
+                "context-mesh",
+                "kong-identity"
+            ]
+        },
     },
 }
 
@@ -228,6 +307,9 @@ def project_pin(start: Path | None = None) -> tuple[dict, str | None]:
             except (OSError, ValueError) as exc:
                 raise SystemExit(f"{path}: invalid JSON ({exc})")
             pin = {k: str(data[k]) for k in ("product", "version") if data.get(k)}
+            if isinstance(data.get("versions"), dict):
+                pin["versions"] = {str(k): str(v)
+                                   for k, v in data["versions"].items() if v}
             return pin, str(path)
         if folder == Path.home().resolve():
             break
@@ -336,9 +418,34 @@ def pick_version(versions: list[str], want: str | None,
     return min(versions, key=version_key), False
 
 
-def fetch_hint(product: str, version: str) -> str:
+def fetch_hint(product: str, version: str | None) -> str:
+    if not version:
+        return (f"{product} is not downloaded — get it with: "
+                f"isc_docs.py fetch --product {product}")
     return (f"{product} {version} is not downloaded — get it with: "
             f"isc_docs.py fetch --product {product} --version {version}")
+
+
+def pinned_version(config: dict, pin: dict, product: str | None) -> str | None:
+    """The version a project pins for one product: the main pin when it names
+    that product (or names none and the product is the default), else its
+    entry in "versions" ({"Kong": "3.14"}: the IAM a project runs)."""
+    if not product:
+        return None
+    main = canonical_product(config, pin.get("product")) \
+        or config.get("default_product")
+    if main == product and pin.get("version"):
+        return pin["version"]
+    for name, version in (pin.get("versions") or {}).items():
+        if canonical_product(config, name) == product:
+            return version
+    return None
+
+
+def is_latest_only(config: dict, product: str | None) -> bool:
+    """A product whose publisher keeps only the current documentation
+    (Kong's site, the Components archive): its newest set always answers."""
+    return bool(config["products"].get(product or "", {}).get("latest_only"))
 
 
 def resolve(lib: Library, config: dict, product: str | None = None,
@@ -351,8 +458,13 @@ def resolve(lib: Library, config: dict, product: str | None = None,
     sets = lib.sets()
 
     pin, pinned_by = project_pin() if use_pin else ({}, None)
-    if product or version:
-        pinned_by = None                # an explicit request beats the pin
+    if version:
+        pinned_by = None                # an explicit version beats the pin
+    elif product:
+        # a product asked for by name keeps the version pinned for it
+        version = pinned_version(config, pin, canonical_product(config, product))
+        if not version:
+            pinned_by = None
     else:
         product, version = pin.get("product"), pin.get("version")
         if not (product or version):
@@ -369,12 +481,16 @@ def resolve(lib: Library, config: dict, product: str | None = None,
     notes: list[str] = []
     missing = None
     wanted = canonical_product(config, product) or config.get("default_product")
+    if is_latest_only(config, wanted):
+        return resolve_latest(lib, config, wanted, version, pinned_by,
+                              usable(wanted), require_index)
     if version and version not in have.get(wanted, []) \
             and wanted in config["products"]:
         missing = (wanted, version)
     chain = [wanted] if wanted else []
     chain += config["products"].get(wanted, {}).get("fallback_products", [])
-    chain += [p for p in have if p not in chain]
+    chain += [p for p in have if p not in chain
+              and not config["products"].get(p, {}).get("companion")]
 
     first = True
     for name in chain:
@@ -404,6 +520,37 @@ def resolve(lib: Library, config: dict, product: str | None = None,
                      + ", ".join(str(r) for r in lib.roots))
 
 
+def resolve_latest(lib: Library, config: dict, product: str,
+                   version: str | None, pinned_by: str | None,
+                   versions: list[str], require_index: bool) -> Resolution:
+    """The newest set of a latest-only product, never another product's.
+
+    Its publisher documents one release, marking what changed in which
+    version inline; a version asked for or pinned is reported, so the reader
+    knows which of those marks apply, but cannot be downloaded.
+    """
+    if not versions:
+        if require_index:
+            raise SystemExit("! " + fetch_hint(product, None))
+        return Resolution(product, version or "", lib.store / product
+                          / (version or "current"), False,
+                          missing=(product, None))
+    chosen = versions[0]
+    notes = []
+    if version and version != chosen and \
+            config["products"][product].get("archive_version"):
+        notes.append(f"{product} is published as one current set; "
+                     f"version {version} does not apply")
+    elif version and version != chosen:
+        who = f" ({pinned_by})" if pinned_by else ""
+        notes.append(f"{product} documentation exists only for the newest "
+                     f"release, {chosen}; you run {version}{who}: anything "
+                     f"marked as new in a release after {version} does not "
+                     f"apply")
+    return Resolution(product, chosen, lib.sets()[product][chosen],
+                      not notes, notes, pinned_by)
+
+
 def backfill(lib: Library, res: Resolution) -> dict[str, Resolution]:
     """{doc id: older set that supplies it} for books the chosen set lacks.
 
@@ -416,6 +563,8 @@ def backfill(lib: Library, res: Resolution) -> dict[str, Resolution]:
         md = path / "md"
         return {p.stem for p in md.glob("*.md")} if md.is_dir() else set()
 
+    if is_latest_only(load_config(lib), res.product):
+        return {}                       # older copies are superseded, not gaps
     have = {b.upper() for b in books(res.path)}
     out: dict[str, Resolution] = {}
     sets = lib.sets().get(res.product, {})

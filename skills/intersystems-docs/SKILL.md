@@ -1,6 +1,6 @@
 ---
 name: intersystems-docs
-description: Search and read the official InterSystems product documentation from a local, indexed Markdown corpus built from the PDF manuals — IRIS for Health and Health Connect ship with it; IRIS, HealthShare, Ensemble and Cache only when those sets are installed. Use this instead of fetching docs.intersystems.com, which renders client-side and returns almost nothing to a fetch. Use whenever a question needs an authoritative answer about ObjectScript, InterSystems SQL, class definitions, interoperability and productions, HL7, FHIR, DICOM, security, mirroring, system administration, the Management Portal, configuration parameters, error codes, or any InterSystems API, and whenever the user names a documentation book by its KEY (RSQL, RCOS, GOBJ, GSQL, EHL72, GSA, ROBJ, RACS). Trigger phrases include "InterSystems docs", "IRIS documentation", "what do the docs say", "ObjectScript reference", "SQL reference", "which book covers", "cite the documentation", "documentacion de IRIS", "buscar en la documentacion".
+description: Search and read the official InterSystems product documentation from a local, indexed Markdown corpus built from the PDF manuals — IRIS for Health and Health Connect ship with it; IRIS, HealthShare, Ensemble and Cache only when those sets are installed. Use this instead of fetching docs.intersystems.com, which renders client-side and returns almost nothing to a fetch. Use whenever a question needs an authoritative answer about ObjectScript, InterSystems SQL, class definitions, interoperability and productions, HL7, FHIR, DICOM, security, mirroring, system administration, the Management Portal, configuration parameters, error codes, or any InterSystems API, and whenever the user names a documentation book by its KEY (RSQL, RCOS, GOBJ, GSQL, EHL72, GSA, ROBJ, RACS). Also covers InterSystems API Manager (IAM) — Kong Gateway Enterprise: its install and upgrade guide, and Kong's own documentation of routes, services, plugins, the Admin API and decK — and the separately published components (Kubernetes Operator, VS Code, Studio, drivers, Reports, Adaptive Analytics). Trigger phrases include "InterSystems docs", "IRIS documentation", "what do the docs say", "ObjectScript reference", "SQL reference", "which book covers", "cite the documentation", "documentacion de IRIS", "buscar en la documentacion", "IAM", "API Manager", "Kong", "Kong plugin", "IKO".
 ---
 
 # InterSystems documentation — search and read
@@ -50,7 +50,7 @@ leave alone. `resolve` and `doctor` print both.
 | `resolve --product IRIS --version 2024.1` | Which corpus actually answers a request. |
 | `grep "<regex>"` | Exact-string sweep when full-text search is too fuzzy (a method name, an error code). |
 | `fetch [--version 2026.3]` | Download a PDF set from docs.intersystems.com (the project's pinned release, else the latest), convert and index it. |
-| `pin --version 2025.1` | Record the release this project uses, and fetch it if it is missing. `pin` alone shows it; `pin --clear` removes it. |
+| `pin --version 2025.1` | Record the release this project uses, and fetch it if it is missing. `pin` alone shows it; `pin --clear` removes it. `pin --product kong --version 3.14` records the IAM release next to it. |
 | `build` | Convert PDFs already on disk and rebuild the index. |
 | `doctor [--deep]` | Check the install; `--deep` re-verifies conversion fidelity. |
 
@@ -130,6 +130,47 @@ Run `resolve` when you are unsure what is installed.
 the newest release that is not a preview.** A preview set (`resolve` labels it
 `(preview)`) answers only when asked for by version or pinned; say so when it
 does.
+
+## IAM, Kong and the other components
+
+Two products sit beside the IRIS releases. **They answer only when named with
+`--product`**; a search without it never reaches them.
+
+| Question about | Product | What is in it |
+| --- | --- | --- |
+| Using IAM: routes, services, consumers, plugins, rate limiting, authentication, the Admin API, decK, Kong Manager | `--product kong` (alias `iam`) | Kong's own documentation of Kong Gateway Enterprise, which InterSystems ships as IAM. Downloaded on first use. |
+| Installing, upgrading or licensing IAM; the Kubernetes Operator (IKO); VS Code; Studio; client drivers; InterSystems Reports; Adaptive Analytics | `--product components` | InterSystems' components manuals: `CIAM3.14` and `CIAM3.10` (the IAM guides), `AIKO*`, `GVSCO`, `GSTUDIO`, `GDRIVE`, `GISR`, `AADAN_comp`, `BAIHUB`. Ships with the plugin. |
+
+```bash
+… search "rate limiting by consumer" --product kong
+… search "upgrade IAM postgres" --product components
+```
+
+**Kong's site documents only the newest Gateway release** (the set is named
+after it, e.g. `Kong 3.16`) and marks later changes inline: `> v3.14+ By
+default, Routes only accept requests over HTTPS`. IAM's version is the Kong
+Gateway version it is built on (IAM 3.14 is Kong Gateway 3.14). **Before quoting
+Kong text, check its `vX.Y+` marks and a plugin's `Kong Gateway X.Y+` line
+against the IAM release the user runs**, and say when something is newer than
+it. When a project records its IAM release (`pin --product kong --version 3.14`
+writes `"versions": {"Kong": "3.14"}` into `.isc-docs.json`), every Kong command
+prints a `!` line naming it; when the user mentions their IAM release, pin it.
+
+Kong page ids are their URL paths with dots: `gateway.entities.route`,
+`plugins.rate-limiting-advanced`, `plugins.openid-connect.reference` (the
+configuration parameters). The Admin API is one document,
+`api.gateway.admin-ee.<release>`, with a section per endpoint (`POST
+/{workspace}/routes: Create a new Route in a workspace`) and per schema; search
+it with `--doc`. `show` prints the page's URL on developer.konghq.com with the
+section's anchor: cite that. Pages that run only on Konnect, Kong's SaaS, are
+left out; text on a kept page about Konnect, KIC or Terraform does not apply to
+IAM.
+
+**When `--product kong` says `Kong is not downloaded — get it with: isc_docs.py
+fetch --product Kong`, run that at once, without asking**, and tell the user: about four
+minutes for some 2,000 pages, no PyMuPDF needed. Kong publishes new releases every few months; `fetch
+--product kong --force` refreshes it, and `fetch --product components --force`
+refreshes the components set.
 
 ## A project's release
 

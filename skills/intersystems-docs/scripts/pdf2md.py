@@ -1016,6 +1016,26 @@ def discover_sources(version_dir: Path) -> list[dict]:
     return sorted(unique, key=lambda j: j["doc_id"])
 
 
+def listed_books(version_dir: Path) -> set[str] | None:
+    """Doc ids the archive's own index.html links to, upper-cased.
+
+    The Components archive keeps superseded PDFs (IAM 0.34, a 2025.2 copy of
+    the System Administration Guide…) next to the current ones; its index page
+    lists only the current books.  None when there is no index page.
+    """
+    found: set[str] = set()
+    seen_index = False
+    for archive in sorted((version_dir / "PDF").glob("*.zip")):
+        with zipfile.ZipFile(archive) as zf:
+            for member in zf.namelist():
+                if member.lower().endswith("index.html"):
+                    seen_index = True
+                    html = zf.read(member).decode("utf-8", "replace")
+                    found |= {m.upper() for m in re.findall(
+                        r'href="[^"]*?([^"/]+)\.pdf"', html, re.I)}
+    return found if seen_index else None
+
+
 def read_source(job: dict) -> bytes:
     if job["zip"]:
         with zipfile.ZipFile(job["zip"]) as zf:
@@ -1100,6 +1120,10 @@ def main(argv=None) -> int:
               f"and run this again. The converted Markdown in md/ is usable "
               f"without them; only rebuilding needs the PDFs.", file=sys.stderr)
         return 1
+    if config["products"].get(res.product, {}).get("listed_only"):
+        listed = listed_books(res.path)
+        if listed is not None:
+            jobs = [j for j in jobs if j["doc_id"].upper() in listed]
     if args.only:
         wanted = {d.strip().upper() for d in args.only.split(",")}
         jobs = [j for j in jobs if j["doc_id"].upper() in wanted]

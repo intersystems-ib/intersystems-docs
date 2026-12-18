@@ -27,6 +27,7 @@ SCRIPT = REPO / "skills" / "intersystems-docs" / "scripts" / "isc_docs.py"
 SHIPPED = "2026.3"
 FETCH_VERSION = "2025.1"
 FETCH_BOOKS = "GSQL"          # convert one book of the archive: keeps CI fast
+KONG_PAGES = "gateway/entities/route,gateway/entities/service,api/gateway/admin-ee"
 
 failures: list[str] = []
 
@@ -107,6 +108,36 @@ def main() -> int:
         check("$ISC_DOCS_VERSION beats the file",
               res["pinned_by"] is None and res["missing"] is not None, str(res))
 
+        # --- the components set ships; Kong is named, never a fallback ------
+        hits = as_json("search", "IAM license", "--product", "components",
+                       cwd=tmp, env=env)["hits"]
+        check("the Components set ships and finds the IAM guide",
+              bool(hits) and hits[0]["doc"].startswith("CIAM"), str(hits[:1]))
+        if hits:
+            out = run("show", hits[0]["ref"], "--product", "components",
+                      cwd=tmp, env=env)
+            check("a Components section cites docs.intersystems.com/components",
+                  "/components/csp/docbook/" in out, out[:400])
+        out = run("search", "routes", "--product", "iam", cwd=tmp, env=env,
+                  ok=False)
+        check("Kong not downloaded: says how, answers nothing else",
+              "fetch --product Kong" in out and "IRISForHealth" not in out,
+              out[:400])
+        run("pin", "--product", "kong", "--version", "3.14", "--no-fetch",
+            cwd=sub, env=env)
+        pin = json.loads((project / ".isc-docs.json").read_text("utf-8"))
+        check("pin records the IAM release beside the IRIS one",
+              pin.get("versions") == {"Kong": "3.14"}
+              and pin.get("version") == SHIPPED, str(pin))
+        run("pin", "--product", "kong", "--version", "3.10", "--no-fetch",
+            cwd=sub, env=env)
+        run("pin", "--product", "kong", "--clear", cwd=sub, env=env)
+        pin = json.loads((project / ".isc-docs.json").read_text("utf-8"))
+        check("pin --clear --product kong keeps the IRIS pin",
+              "versions" not in pin and pin.get("version") == SHIPPED, str(pin))
+        run("pin", "--product", "kong", "--version", "3.14", "--no-fetch",
+            cwd=sub, env=env)
+
         # --- a preview is never the default ---------------------------------
         preview = store / "IRISForHealth" / "2099.1"
         bundled = SCRIPT.parent.parent / "docs" / "IRISForHealth" / SHIPPED
@@ -145,6 +176,34 @@ def main() -> int:
             out = run("fetch", cwd=sub, env=env)
             check("fetch does not download a set twice", "already here" in out,
                   out[-300:])
+            pin = json.loads((project / ".isc-docs.json").read_text("utf-8"))
+            check("re-pinning the release keeps the IAM pin",
+                  pin.get("versions") == {"Kong": "3.14"}, str(pin))
+
+            # --- Kong: a few pages from developer.konghq.com ----------------
+            out = run("fetch", "--product", "kong", "--only", KONG_PAGES,
+                      cwd=sub, env=env)
+            res = as_json("resolve", "--product", "iam", cwd=sub, env=env)
+            check("fetch --product kong builds a Kong set",
+                  res["product"] == "Kong" and Path(res["path"]).parent.parent
+                  == store and (Path(res["path"]) / "index" /
+                                "catalog.json").is_file(), out[-600:])
+            check("the pinned IAM release is named on Kong answers",
+                  any("3.14" in n for n in res["notes"]), str(res["notes"]))
+            out = run("show", "gateway.entities.route#strip_path",
+                      "--product", "kong", cwd=sub, env=env)
+            check("a Kong section cites developer.konghq.com with its anchor",
+                  "developer.konghq.com/gateway/entities/route/#strip_path"
+                  in out, out[:400])
+            md = (Path(res["path"]) / "md" /
+                  "gateway.entities.route.md").read_text("utf-8")
+            check("links between fetched Kong pages stay local",
+                  "](gateway.entities.service.md" in md)
+            hits = as_json("search", "create a new route in a workspace",
+                           "--product", "kong", cwd=sub, env=env)["hits"]
+            check("the Admin API has a section per endpoint",
+                  any(h["section"].startswith("POST /{workspace}/routes")
+                      for h in hits), str([h["section"] for h in hits]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

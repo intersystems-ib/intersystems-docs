@@ -358,8 +358,13 @@ def cmd_show(args, lib, config):
     print(f"{doc} § {row['path']}")
     print(f"file: {res.md_dir / (doc + '.md')}  "
           f"lines {row['line_start']}-{row['line_end']}")
-    if meta["url"]:
-        print(f"url:  {meta['url']}")
+    url = meta["url"]
+    if url and row["anchor"] and row["anchor"] != "overview" and \
+            not doc.startswith("api.") and \
+            config["products"].get(res.product, {}).get("source") == "kong":
+        url += "#" + row["anchor"]      # Kong's pages use the same anchors
+    if url:
+        print(f"url:  {url}")
     print("─" * 72)
     print(text.rstrip())
     if truncated:
@@ -436,7 +441,9 @@ def cmd_list(args, lib, config):
         flag = " (older release)" if row["stale"] else ""
         if row["version"] != res.version:
             flag = f" [from {row['version']}]"
-        print(f"{row['id']:<14} {row['pages']:>5}p  {row['title']}{flag}")
+        size = f"{row['pages']:>5}p" if row["pages"] else \
+            f"{human_bytes(row['bytes']):>6}"
+        print(f"{row['id']:<14} {size}  {row['title']}{flag}")
     return 0
 
 
@@ -538,8 +545,21 @@ def cmd_index(args, lib, config):
 
 
 def cmd_build(args, lib, config):
-    import pdf2md
     import build_index
+    product = common.canonical_product(config, args.product)
+    if config["products"].get(product or "", {}).get("source") == "kong":
+        import kong2md
+        res = common.resolve(lib, config, product, args.version,
+                             require_index=False, use_pin=False)
+        if not res.path.is_dir():
+            raise SystemExit("! " + common.fetch_hint("Kong", None))
+        only = args.only.split(",") if getattr(args, "only", None) else None
+        kong2md.convert(res.path, only)
+        if getattr(args, "dry_run", False):
+            return 0
+        build_index.build(res, config)
+        return 0
+    import pdf2md
     # Build one set where it lives; a set not yet anywhere goes to the store.
     res = common.resolve(lib, config, args.product, args.version,
                          require_index=False)
@@ -644,8 +664,15 @@ def cmd_fetch(args, lib, config):
     if not spec:
         raise SystemExit(f"unknown product {args.product!r}; add it to "
                          f"{lib.store / common.CONFIG_NAME}")
-    want = args.version or "latest"
+    if args.product and not args.version and not spec.get("latest_only"):
+        args.version = common.pinned_version(config, pin, product)
     have = lib.sets().get(product, {})
+    if spec.get("source") == "kong":
+        return fetch_kong(args, lib, config, spec, have)
+    if spec.get("latest_only") and args.version:
+        print(f"! {product} is published for its current release only; "
+              f"fetching that", file=sys.stderr)
+    want = spec.get("archive_version") or args.version or "latest"
     if want in have and (have[want] / "index" / "catalog.json").is_file() \
             and not args.force:
         print(f"{product} {want} is already here: {have[want]}",
@@ -658,13 +685,15 @@ def cmd_fetch(args, lib, config):
             "or run this command through uv, which needs no install:\n"
             "  uv run --with pymupdf python3 " + " ".join(sys.argv))
     slug = "latest" if want == "latest" else common.version_short(want)
-    url = (f"https://docs.intersystems.com/{spec['urlkey']}{slug}"
-           f"/csp/docbook/pdfs.zip")
+    url = spec.get("archive_url") or (
+        f"https://docs.intersystems.com/{spec['urlkey']}{slug}"
+        f"/csp/docbook/pdfs.zip")
     lib.store.mkdir(parents=True, exist_ok=True)
     tmp = lib.store / f".fetch-{product}-{slug}.zip"
     print(f"Downloading {url}", file=sys.stderr)
     download(url, tmp)
-    version = archive_release(tmp)
+    # an archive that spans releases (Components) is named, not numbered
+    version = spec.get("archive_version") or archive_release(tmp)
     if not version:
         tmp.unlink()
         raise SystemExit(f"{url}: no release number in the PDFs' metadata")
@@ -685,6 +714,23 @@ def cmd_fetch(args, lib, config):
                      config)
 
 
+def fetch_kong(args, lib, config, spec, have):
+    """Kong's pages for the newest Gateway release, converted and indexed."""
+    import build_index
+    import kong2md
+    only = args.only.split(",") if getattr(args, "only", None) else None
+    path, release = kong2md.fetch(lib.store, spec, args.force, args.jobs,
+                                  only, have)
+    if path is None or getattr(args, "no_build", False):
+        return 0
+    kong2md.convert(path)
+    one = common.Library([lib.store], lib.store, "fetch")
+    build_index.build(common.resolve(one, config, "Kong", release,
+                                     require_index=False, use_pin=False),
+                      config)
+    return 0
+
+
 def project_folder() -> Path:
     """The git work tree around the current folder, else the folder itself."""
     try:
@@ -698,18 +744,45 @@ def project_folder() -> Path:
 def cmd_pin(args, lib, config):
     """Record the release a project uses, then make sure it is downloaded."""
     path = project_folder() / common.PROJECT_FILE
+    product = common.canonical_product(config, args.product)
+    companion = config["products"].get(product or "", {}).get("companion")
+    try:
+        current = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        current = {}
     if args.clear:
-        path.unlink(missing_ok=True)
-        print(f"removed {path}; the newest release is the default again")
+        if companion and isinstance(current.get("versions"), dict):
+            current["versions"].pop(product, None)
+            if not current["versions"]:
+                current.pop("versions")
+        if not companion or not current:
+            path.unlink(missing_ok=True)
+            print(f"removed {path}; the newest release is the default again")
+        else:
+            path.write_text(json.dumps(current, indent=1) + "\n",
+                            encoding="utf-8")
+            print(f"{path}: {json.dumps(current)}")
         return 0
     if not (args.product or args.version):
         pin, pinned_by = common.project_pin()
         print(json.dumps(pin) + f"  ({pinned_by})" if pinned_by
               else "no release pinned here")
         return 0
-    pin = {}
+    if companion:
+        # Kong 3.14: the IAM this project runs, next to its IRIS release
+        if not args.version:
+            raise SystemExit(f"pin {product} with --version, e.g. the IAM "
+                             f"release the project runs")
+        current.setdefault("versions", {})[product] = args.version
+        path.write_text(json.dumps(current, indent=1) + "\n", encoding="utf-8")
+        print(f"{path}: {json.dumps(current)}")
+        if product in lib.sets() or args.no_fetch:
+            return 0
+        args.product, args.version = product, None
+        return cmd_fetch(args, lib, config)
+    pin = {k: v for k, v in current.items() if k == "versions"}
     if args.product:
-        pin["product"] = common.canonical_product(config, args.product)
+        pin["product"] = product
     if args.version:
         pin["version"] = args.version
     path.write_text(json.dumps(pin, indent=1) + "\n", encoding="utf-8")
@@ -768,11 +841,13 @@ def cmd_doctor(args, lib, config):
             docs = data["documents"]
             stale = [d["id"] for d in docs if d["stale"]]
             pdf_dir = path / "PDF"
-            has_pdf = pdf_dir.is_dir() and (any(pdf_dir.glob("*.zip"))
-                                            or any(pdf_dir.glob("*.pdf")))
+            has_pdf = (pdf_dir.is_dir() and (any(pdf_dir.glob("*.zip"))
+                                             or any(pdf_dir.glob("*.pdf")))) \
+                or (path / "source").is_dir()
+            pages = sum(d["pages"] for d in docs)
             print(f"  {label}: {len(docs)} documents, "
-                  f"{sum(d['pages'] for d in docs)} pages, "
-                  f"{sum(d['sections'] for d in docs)} sections"
+                  + (f"{pages} pages, " if pages else "")
+                  + f"{sum(d['sections'] for d in docs)} sections"
                   + (f", {len(stale)} at an older release" if stale else "")
                   + ("" if has_pdf else "; no source PDFs")
                   + f"  [{where}]")

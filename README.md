@@ -9,17 +9,25 @@ shell. The PDFs are authoritative but opaque to text tooling. This plugin
 converts the PDFs once, so every section of every manual takes milliseconds to
 reach, for Claude or from a shell.
 
-It works on install: one documentation set ships inside the skill.
+It works on install: two documentation sets ship inside the skill.
 
 | Included set | Documents | Pages | Sections |
 | --- | ---: | ---: | ---: |
 | IRIS for Health 2026.3 | 227 | 13,520 | 12,886 |
+| Components: IAM 3.14 and 3.10 guides, Kubernetes Operator, VS Code, Studio, drivers, Reports, Adaptive Analytics, AI Hub | 11 | 584 | 608 |
 
 Any other release (IRIS, an older IRIS for Health, a preview) is one command
 away: `isc_docs.py fetch` downloads its PDF archive from docs.intersystems.com
 and converts it in about 40 seconds. Downloaded sets live outside the plugin, so
 they survive plugin updates. A project can pin the release it runs on, and the
 skill then answers from that release, downloading it on first use.
+
+For **InterSystems API Manager (IAM)**, which is Kong Gateway Enterprise,
+`isc_docs.py fetch --product kong` downloads Kong's own documentation from
+developer.konghq.com: the Gateway, its plugins, how-to guides, AI Gateway,
+decK and the Admin API, as Markdown that Kong publishes for tools like this one.
+InterSystems documents only installing and upgrading IAM; that guide is in the
+Components set.
 
 ---
 
@@ -83,16 +91,20 @@ Two folders, searched together. The plugin, with the set it ships:
         └── IRISForHealth/2026.3/
             ├── md/<DOCID>.md        one Markdown file per manual (GOBJ.md, RSQL.md…)
             └── index/               catalog, section index, SQLite full-text index
+        └── Components/current/      the same shape: the components manuals
 ```
 
 And the download folder, where `fetch` puts every other release:
 
 ```
 ~/.local/share/isc-docs/             ($XDG_DATA_HOME/isc-docs; %LOCALAPPDATA%\isc-docs on Windows)
-└── IRISForHealth/2025.1/
-    ├── set.json                     where it came from; "preview": true for a pre-release
-    ├── md/  index/                  as above
-    └── PDF/pdfs.zip                 the source archive
+├── IRISForHealth/2025.1/
+│   ├── set.json                     where it came from; "preview": true for a pre-release
+│   ├── md/  index/                  as above
+│   └── PDF/pdfs.zip                 the source archive
+└── Kong/3.16/
+    ├── md/  index/                  one Markdown file per developer.konghq.com page
+    └── source/pages.zip             the pages as Kong publishes them
 ```
 
 **A plugin update replaces the first folder and never touches the second**, so
@@ -159,7 +171,7 @@ the target of every cross-document link.
 | `resolve --product IRIS --version 2024.1` | Which set answers a request. |
 | `grep "<regex>"` | Exact-string sweep (a method name, an error code). |
 | `fetch [--product P] [--version V]` | Download a release's PDFs from docs.intersystems.com, convert and index them. |
-| `pin [--version V]` | Record the release this project uses, and fetch it if missing. |
+| `pin [--version V]` | Record the release this project uses, and fetch it if missing. `pin --product kong --version 3.14` records its IAM release. |
 | `build` | Convert PDFs already on disk and rebuild the index. |
 | `index` | Rebuild the search index from the Markdown. No PDFs, no PyMuPDF. |
 | `doctor [--deep]` | Check the install; `--deep` re-verifies conversion fidelity. |
@@ -190,6 +202,36 @@ the project's `.claude/settings.json`:
 It takes precedence over `.isc-docs.json` and applies from the next Claude Code
 start. When a pinned release is not downloaded yet, every command says so on a
 `!` line with the `fetch` command to run, and the skill runs it.
+
+## IAM, Kong and the other components
+
+Two products sit beside the IRIS releases and answer only when named:
+
+```bash
+python3 $S search "rate limiting by consumer" --product kong    # alias: iam
+python3 $S show plugins.rate-limiting-advanced.reference --product kong
+python3 $S search "upgrade IAM" --product components             # IAM install, IKO, VS Code…
+```
+
+- **`kong`** is Kong's documentation of Kong Gateway Enterprise, which
+  InterSystems ships as IAM: about 2,000 pages, each one document named after
+  its URL (`gateway.entities.route`, `plugins.openid-connect.reference`), and
+  the Admin API with a section per endpoint. Pages for Konnect (Kong's SaaS),
+  Kubernetes, Mesh and Insomnia are left out. The first use downloads it:
+  about four minutes, 40 MB of Markdown plus a 100 MB search index, no PyMuPDF
+  needed. `fetch --product kong --force` refreshes it.
+- **`components`** is InterSystems' separately published manuals: the IAM
+  install and upgrade guides, the Kubernetes Operator, VS Code, Studio, the
+  client drivers, InterSystems Reports, Adaptive Analytics and the AI Hub. It
+  ships with the plugin; `fetch --product components --force` refreshes it. Its
+  archive also holds superseded copies (IAM 0.34, 2025.2 copies of IRIS
+  manuals); only the books its own index page lists are converted.
+
+Kong documents only its newest Gateway release and marks later changes inline
+(`v3.14+`). IAM's version is the Kong Gateway version it is built on, so a
+project records its IAM release with `pin --product kong --version 3.14`, which
+adds `"versions": {"Kong": "3.14"}` to `.isc-docs.json`. Every Kong answer then
+names that release, and the skill checks the version marks against it.
 
 ## Products and versions
 
@@ -286,8 +328,11 @@ Full runbook: `skills/intersystems-docs/references/adding-a-version.md`.
 
 ## Changing the shipped set (maintainers)
 
-The repository tracks exactly one set; everything else under `docs/` is ignored
-by git. To ship a newer release, `fetch` it, run `qa_check --deep`, change the
+The repository tracks two sets, `IRISForHealth/2026.3` and `Components/current`;
+everything else under `docs/` is ignored by git. To refresh the components set,
+run `fetch --product components --force` with `ISC_DOCS_ROOT` pointing at the
+clone's `skills/intersystems-docs/docs` and commit the result. To ship a newer
+IRIS for Health release, `fetch` it, run `qa_check --deep`, change the
 version in the two re-include lines of `.gitignore`, `git rm -r --cached` the
 old set, `git add` the new one, and update the figures in this README, in
 `references/conversion-notes.md` and in `.claude-plugin/*.json`.
@@ -300,7 +345,7 @@ old set, `git add` the new one, and update the figures in this README, in
 | --- | --- | --- |
 | `*.zip`, `*.pdf` | ~70 MB per release, and nothing needs them except a rebuild | `fetch` downloads them again when needed |
 | `**/index/docs.sqlite` | 50 MB binary, fully derived | Built on first search, in about a second |
-| Every set except `IRISForHealth/2026.3` | Keeps the plugin at ~30 MB | Sets you fetch work normally; track one on purpose with `git add -f` |
+| Every set except `IRISForHealth/2026.3` and `Components/current` | Keeps the plugin at ~30 MB | Sets you fetch work normally; track one on purpose with `git add -f` |
 
 `.gitattributes` routes `*.zip` and `*.pdf` through git-lfs, should an archive
 ever be versioned deliberately.
@@ -334,14 +379,15 @@ diagrams are flattened to their labels. Full mapping and known limits:
 ├── tests/smoke_test.py          the same test, locally: python tests/smoke_test.py
 └── skills/intersystems-docs/    the plugin's only skill: everything lives here
     ├── SKILL.md
-    ├── scripts/{isc_docs,pdf2md,build_index,qa_check,common}.py
+    ├── scripts/{isc_docs,pdf2md,kong2md,build_index,qa_check,common}.py
     ├── references/
     │   ├── corpus-layout.md     directory contract, front matter, index schemas
     │   ├── conversion-notes.md  what each PDF construct becomes, and the limits
     │   └── adding-a-version.md  the fetch and build runbook
     └── docs/
         ├── corpus.json
-        └── IRISForHealth/2026.3/{md,index}
+        ├── IRISForHealth/2026.3/{md,index}
+        └── Components/current/{md,index}
 ```
 
 # Licence and distribution
@@ -353,4 +399,7 @@ section links back to its page on docs.intersystems.com. For anything
 authoritative, docs.intersystems.com remains the source.
 
 The tooling under `scripts/` contains no documentation content: it builds a
-corpus from the PDF archives InterSystems publishes.
+corpus from the PDF archives InterSystems publishes, and from the Markdown
+pages Kong publishes on developer.konghq.com. Kong's documentation is MIT
+licensed (github.com/Kong/developer.konghq.com); it is never shipped here, only
+downloaded to your machine by `fetch --product kong`.
